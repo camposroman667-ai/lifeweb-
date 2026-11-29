@@ -1,0 +1,3627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lifeweb v10</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --card: #192236;
+      --rojo: #ef4444;
+      --azul: #38bdf8;
+      --borde: #26324d;
+      --texto: #f8fafc;
+      --gris: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--texto);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 780px;
+      background: var(--panel);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 16px;
+      height: fit-content;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    #vistaAuth { max-width: 480px; }
+    .marca-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .marca {
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin: 0;
+      color: var(--rojo);
+    }
+    .marca span { color: var(--azul); }
+    .badge-version {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--azul);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1;
+    }
+    .subtitulo {
+      color: var(--gris);
+      font-size: 13px;
+      margin: 4px 0 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--borde);
+      background: var(--bg);
+      color: white;
+      font-size: 15px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-primario { width: 100%; background: var(--rojo); color: white; margin-bottom: 8px; }
+    .btn-secundario { width: 100%; background: var(--card); color: var(--texto); margin-bottom: 8px; }
+    .oculto { display: none !important; }
+
+    /* Barra superior */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--borde);
+      flex-wrap: wrap;
+    }
+    .top-bar .btn-salir {
+      background: var(--card);
+      color: var(--gris);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .badge-admin {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-left: 4px;
+    }
+
+    /* Pestañas Público / Comunidades / Privado */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      background: var(--card);
+      color: var(--gris);
+      padding: 10px;
+      text-align: center;
+    }
+    .tab.activa {
+      background: var(--rojo);
+      color: white;
+    }
+
+    /* Barra acceso rápido amigos */
+    .lw-friends-wrapper {
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .lw-friends-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gris);
+      margin-bottom: 8px;
+    }
+    .lw-friends-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lw-friend-chip {
+      background: var(--card);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .lw-friend-chip.activa {
+      border-color: var(--azul);
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--azul);
+    }
+    .lw-chat-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--borde);
+      font-size: 12px;
+    }
+    .lw-active-label { color: var(--gris); margin-right: auto; }
+    .lw-btn-sm { background: var(--card); color: var(--azul); padding: 5px 9px; font-size: 11px; }
+    .lw-btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 5px 9px; font-size: 11px; }
+    .lw-btn-ghost { background: transparent; color: var(--gris); padding: 5px 9px; font-size: 11px; border: 1px solid var(--borde); }
+
+    /* Solicitudes de amistad */
+    .panel-solicitudes {
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .solicitud-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--borde);
+      font-size: 13px;
+    }
+    .solicitud-item:last-child { border-bottom: none; }
+
+    /* Buscador de amigos por apodo + panel desplegable */
+    .buscador-wrap { position: relative; margin-bottom: 8px; }
+    .buscador { display: flex; gap: 8px; }
+    .buscador input { margin-bottom: 0; }
+    .buscador button { background: var(--azul); color: #082f49; white-space: nowrap; }
+    .panel-resultados-apodo {
+      background: var(--bg);
+      border: 1px solid var(--azul);
+      border-radius: 12px;
+      padding: 8px;
+      margin-top: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item-usuario-apodo {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .acciones-usuario-apodo { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-mini-azul { background: var(--azul); color: #082f49; padding: 6px 10px; font-size: 12px; }
+    .btn-mini-verde { background: #22c55e; color: #052e16; padding: 6px 10px; font-size: 12px; }
+    .btn-mini-rojo { background: var(--rojo); color: white; padding: 6px 10px; font-size: 12px; }
+
+    /* Aviso tipo WhatsApp para agregar/solicitar amistad */
+    .aviso-agregar-wa {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--azul);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    /* Feed / Chat */
+    .cabecera-privado {
+      background: #1e1b4b;
+      border: 1px solid #3730a3;
+      color: #c7d2fe;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    #feed {
+      height: 410px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    #feed.feed-publico-extendido {
+      height: 520px;
+      padding: 14px;
+      gap: 12px;
+    }
+    .post {
+      background: var(--card);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border-left: 3px solid var(--rojo);
+      word-break: break-word;
+    }
+    .post.mio {
+      border-left-color: var(--azul);
+    }
+    .post-autor {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--azul);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .sticker-grande {
+      font-size: 3.2rem;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+    .post iframe, .post video {
+      width: 100%;
+      max-height: 260px;
+      border: 0;
+      border-radius: 8px;
+      margin-top: 8px;
+      background: black;
+    }
+    .post img.media-post {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-top: 8px;
+      background: black;
+      display: block;
+    }
+
+    /* Reacciones y botones de mensaje */
+    .reacciones {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-reac {
+      background: var(--bg);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .btn-reac.mia {
+      border-color: var(--rojo);
+      background: rgba(239, 68, 68, 0.18);
+    }
+    .btn-borrar-msg {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-left: auto;
+    }
+
+    /* Advertencia Mini IA lenguaje soez */
+    .alerta-ia-soez {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Panel stickers */
+    .panel-stickers {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      padding: 8px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .sticker-opt {
+      font-size: 1.8rem;
+      background: var(--card);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    /* Vista previa de foto/video dentro de la barra de envío */
+    .preview-en-barra {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--azul);
+      border-radius: 10px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+      max-width: 175px;
+    }
+    .preview-en-barra img, .preview-en-barra video {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: black;
+      flex-shrink: 0;
+    }
+    .preview-en-barra .nombre-adj-barra {
+      font-size: 11px;
+      color: var(--texto);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 78px;
+    }
+    .preview-en-barra .btn-quitar-barra {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    /* Barra envío */
+    .envio { display: flex; gap: 6px; align-items: center; }
+    .envio input[type="text"] { margin-bottom: 0; min-width: 0; flex: 1; }
+    .btn-icon { background: var(--card); color: white; padding: 11px 12px; }
+    .btn-send { background: var(--rojo); color: white; padding: 11px 14px; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .estado-app {
+      font-size: 12px;
+      color: var(--gris);
+      margin-bottom: 8px;
+      min-height: 16px;
+    }
+    .btn-notif-toggle {
+      background: var(--card);
+      color: var(--gris);
+      border: 1px solid var(--borde);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn-notif-toggle.activa {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--azul);
+      border-color: var(--azul);
+    }
+    .barra-notif-publico {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--gris);
+      flex-wrap: wrap;
+    }
+    .panel-admin-muro {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .panel-admin-fila {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .panel-admin-fila select {
+      margin-bottom: 0;
+      width: auto;
+      min-width: 170px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    /* Panel Comunidades */
+    .panel-comunidades {
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .com-top-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .com-top-actions input { margin-bottom: 0; flex: 1; }
+    .btn-crear-com {
+      background: #22c55e;
+      color: #052e16;
+      white-space: nowrap;
+    }
+    .form-crear-com {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .com-seccion-titulo {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--azul);
+      margin: 10px 0 8px;
+      text-transform: uppercase;
+    }
+    .grid-comunidades {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card-comunidad {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-com-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar-com {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--azul);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .card-com-info h4 { margin: 0; font-size: 15px; color: var(--texto); }
+    .card-com-info p { margin: 3px 0 0; font-size: 12px; color: var(--gris); }
+    .card-com-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--gris);
+    }
+    .cabecera-comunidad-activa {
+      background: #172554;
+      border: 1px solid #1d4ed8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .com-acciones-barra { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-com-mini { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .panel-ajustes-com {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .lista-miembros-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--borde);
+      font-size: 13px;
+      gap: 8px;
+    }
+    .lista-miembros-item:last-child { border-bottom: none; }
+    .aviso-solo-admin {
+      background: var(--card);
+      color: #f59e0b;
+      border: 1px solid var(--borde);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+  
+    .badge-privada-incognito {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .panel-invitaciones-com {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid var(--azul);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .invitacion-com-item {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .barra-invitar-wa {
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    .fila-invitar-wa {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .fila-invitar-wa input {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 180px;
+    }
+    .sticker-opt-gif {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--azul);
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .img-gif-sticker {
+      max-width: 210px;
+      max-height: 210px;
+      border-radius: 10px;
+      margin-top: 4px;
+      display: block;
+      object-fit: contain;
+      background: var(--bg);
+    }
+
+
+    /* Selector de color de fondo / tema de la web */
+    .barra-tema-web {
+      background: var(--bg);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .barra-tema-titulo {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gris);
+    }
+    .lista-temas-web {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-tema-web {
+      background: var(--card);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-tema-web.activo {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 1px var(--azul);
+      color: var(--azul);
+    }
+    .swatch-tema {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.35);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .input-color-custom {
+      width: 28px;
+      height: 26px;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Temas / paletas de fondo */
+    body.tema-rosa-suave {
+      --bg: #26111d;
+      --panel: #361829;
+      --card: #4a2138;
+      --rojo: #ec4899;
+      --azul: #f9a8d4;
+      --borde: #6b2d4f;
+      --texto: #fdf2f8;
+      --gris: #f4b8d6;
+    }
+    body.tema-lila-pastel {
+      --bg: #1d152b;
+      --panel: #2a1e3d;
+      --card: #3b2a54;
+      --rojo: #c084fc;
+      --azul: #f0abfc;
+      --borde: #553d78;
+      --texto: #faf5ff;
+      --gris: #d8b4fe;
+    }
+    body.tema-menta-claro {
+      --bg: #eef7f4;
+      --panel: #ffffff;
+      --card: #e2f1ec;
+      --rojo: #e11d48;
+      --azul: #0284c7;
+      --borde: #b8d8ce;
+      --texto: #0f172a;
+      --gris: #475569;
+    }
+    body.tema-durazno-claro {
+      --bg: #fdf3ed;
+      --panel: #ffffff;
+      --card: #fae5da;
+      --rojo: #db2777;
+      --azul: #d97706;
+      --borde: #ecc8b6;
+      --texto: #1e1b18;
+      --gris: #57534e;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- VISTA LOGIN / REGISTRO -->
+  <div id="vistaAuth" class="app">
+    <div class="marca-wrap">
+      <h1 class="marca">Life<span>web</span></h1>
+      <span class="badge-version" data-version-badge>v9</span>
+    </div>
+    <p class="subtitulo">Muro público, comunidades, videos hasta 1h, stickers y chat privado con tu gente.</p>
+    <input id="apodo" type="text" placeholder="Tu apodo (ej: roman)" />
+    <input id="correo" type="email" placeholder="Tu Gmail (ej: tu@gmail.com)" />
+    <input id="clave" type="password" placeholder="Contraseña (mín. 6 caracteres)" />
+    <button id="btnLogin" class="btn-primario">Entrar</button>
+    <button id="btnRegistro" class="btn-secundario">Crear cuenta nueva</button>
+    <p id="errorAuth" style="color:#fda4af; font-size:13px;"></p>
+    <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--gris);">
+      <span>🎨 Color de fondo:</span>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="btn-tema-web" data-tema="oscuro">Noche</button>
+        <button type="button" class="btn-tema-web" data-tema="rosa-suave">Rosa</button>
+        <button type="button" class="btn-tema-web" data-tema="lila-pastel">Lila</button>
+        <button type="button" class="btn-tema-web" data-tema="menta-claro">Menta</button>
+        <button type="button" class="btn-tema-web" data-tema="durazno-claro">Durazno</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA PRINCIPAL -->
+  <div id="vistaApp" class="app oculto">
+    <div class="top-bar">
+      <div class="marca-wrap">
+        <h2 class="marca" style="font-size:1.3rem;">Life<span>web</span></h2>
+        <span class="badge-version" data-version-badge>v9</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span id="yo" style="font-size:13px; color:var(--gris);"></span>
+        <span id="badgeAdmin" class="badge-admin oculto">ADMIN</span>
+      </div>
+      <button id="btnSalir" class="btn-salir">Salir</button>
+    </div>
+
+    <!-- SELECTOR DE COLOR DE FONDO / TEMA -->
+    <div id="barraTemaWeb" class="barra-tema-web">
+      <span class="barra-tema-titulo">🎨 Fondo y color:</span>
+      <div class="lista-temas-web">
+        <button type="button" class="btn-tema-web activo" data-tema="oscuro">
+          <span class="swatch-tema" style="background:#090d16;"></span>Noche
+        </button>
+        <button type="button" class="btn-tema-web" data-tema="rosa-suave">
+          <span class="swatch-tema" style="background:#ec4899;"></span>Rosa Cereza
+        </button>
+        <button type="button" class="btn-tema-web" data-tema="lila-pastel">
+          <span class="swatch-tema" style="background:#c084fc;"></span>Lila Lavanda
+        </button>
+        <button type="button" class="btn-tema-web" data-tema="menta-claro">
+          <span class="swatch-tema" style="background:#d1fae5;"></span>Menta Claro
+        </button>
+        <button type="button" class="btn-tema-web" data-tema="durazno-claro">
+          <span class="swatch-tema" style="background:#fed7aa;"></span>Durazno Claro
+        </button>
+        <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--gris); cursor:pointer;" title="Elegir color de fondo personalizado">
+          <span>Color:</span>
+          <input type="color" id="inputColorFondoPersonalizado" class="input-color-custom" value="#090d16" />
+        </label>
+      </div>
+    </div>
+
+    <!-- PESTAÑAS -->
+    <div class="tabs">
+      <button id="tabPublico" class="tab activa">Muro Público</button>
+      <button id="tabComunidades" class="tab">Comunidades</button>
+      <button id="tabPrivado" class="tab">Chat Privado</button>
+    </div>
+
+    <!-- ZONA DE COMUNIDADES -->
+    <div id="zonaComunidades" class="oculto">
+      <div id="panelListaComunidades" class="panel-comunidades">
+        <div id="panelInvitacionesComunidades" class="panel-invitaciones-com oculto">
+          <div style="font-size:12px; font-weight:800; color:var(--azul);">
+            📩 Mensajes de solicitud a comunidades privadas
+          </div>
+          <div id="listaInvitacionesComunidades"></div>
+        </div>
+        <div class="com-top-actions">
+          <input id="inputBuscarComunidad" type="text" placeholder="Buscar comunidades por nombre..." />
+          <button type="button" id="btnToggleCrearCom" class="btn-crear-com">+ Crear</button>
+        </div>
+
+        <div id="boxCrearComunidad" class="form-crear-com oculto">
+          <h4 style="margin:0 0 8px; color:#22c55e;">Nueva Comunidad</h4>
+          <input id="comNombre" type="text" placeholder="Nombre de la comunidad" maxlength="40" />
+          <input id="comDesc" type="text" placeholder="Descripción corta..." maxlength="120" />
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--texto); margin-bottom:10px; cursor:pointer;">
+            <input id="comEsPrivada" type="checkbox" style="width:auto; margin:0;" />
+            <span>Comunidad Privada 🕵️‍♂️ (solo visible para invitados y creadores; se muestra con símbolo de incógnito)</span>
+          </label>
+          <label style="display:block; font-size:12px; color:var(--gris); margin-bottom:4px;">Foto de perfil de la comunidad (opcional):</label>
+          <input id="comFotoInput" type="file" accept="image/*" />
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="btnGuardarComunidad" style="background:#22c55e; color:#052e16; flex:1;">Crear comunidad</button>
+            <button type="button" id="btnCancelarComunidad" style="background:var(--bg); color:var(--gris);">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="com-seccion-titulo">Tus comunidades</div>
+        <div id="listaMisComunidades" class="grid-comunidades"></div>
+
+        <div class="com-seccion-titulo">Comunidades más recientes</div>
+        <div id="listaComunidadesRecientes" class="grid-comunidades"></div>
+      </div>
+
+      <!-- Cabecera al entrar en una comunidad -->
+      <div id="cabeceraComunidadActiva" class="cabecera-comunidad-activa oculto">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" id="btnVolverComunidades" class="btn-com-mini" style="background:var(--card); color:white;">← Volver</button>
+          <img id="comActivaAvatar" class="avatar-com oculto" alt="Avatar comunidad" />
+          <div>
+            <div id="comActivaTitulo" style="font-weight:800; font-size:15px;">Comunidad</div>
+            <div id="comActivaSub" style="font-size:12px; color:#93c5fd;">0 miembros</div>
+          </div>
+        </div>
+        <div id="comBotonesAccion" class="com-acciones-barra"></div>
+      </div>
+
+      <!-- Panel Ajustes (dueño/admin) u Opciones (miembro) -->
+      <div id="panelOpcionesComunidad" class="panel-ajustes-com oculto"></div>
+    </div>
+
+    <!-- ZONA DE BÚSQUEDA POR APODO Y AMISTADES PARA CHAT PRIVADO -->
+    <div id="zonaPrivado" class="oculto">
+      <!-- SOLICITUDES DE AMISTAD RECIBIDAS -->
+      <div id="panelSolicitudesAmistad" class="panel-solicitudes oculto">
+        <div style="font-size:12px; font-weight:800; color:var(--azul); margin-bottom:6px;">
+          Solicitudes de amistad pendientes
+        </div>
+        <div id="listaSolicitudesAmistad"></div>
+      </div>
+
+      <!-- BARRA DE ACCESO RÁPIDO DE AMIGOS -->
+      <div id="lifew-quick-friends-box" class="lw-friends-wrapper">
+        <div class="lw-friends-header">
+          <span>Amigos en barra rápida</span>
+          <button type="button" id="lw-save-friend-btn" class="lw-btn-sm">+ Solicitar / Guardar actual</button>
+        </div>
+
+        <div id="lw-quick-friends-bar" class="lw-friends-bar"></div>
+
+        <div id="lw-chat-actions" class="lw-chat-actions" style="display: none;">
+          <span id="lw-active-friend-label" class="lw-active-label"></span>
+          <button type="button" id="lw-clear-chat-btn" class="lw-btn-danger">Borrar este chat</button>
+          <button type="button" id="lw-remove-friend-btn" class="lw-btn-ghost">Quitar de barra</button>
+        </div>
+      </div>
+
+      <!-- BUSCADOR POR APODO CON PANEL DESPLEGABLE -->
+      <div class="buscador-wrap">
+        <div class="buscador">
+          <input id="inputBuscarApodo" type="text" placeholder="Buscar usuario por apodo..." autocomplete="off" />
+          <button id="btnBuscarApodo" type="button">Buscar apodo</button>
+        </div>
+        <div id="panelResultadosApodo" class="panel-resultados-apodo oculto"></div>
+      </div>
+
+      <!-- Aviso si el usuario del chat no es amigo guardado aún -->
+      <div id="avisoAgregarContactoWa" class="aviso-agregar-wa oculto">
+        <span id="textoAgregarContactoWa">Este usuario no está en tus amigos.</span>
+        <button type="button" id="btnAgregarContactoWa" class="btn-mini-verde">Enviar solicitud</button>
+      </div>
+
+      <div id="bannerChatActivo" class="cabecera-privado oculto">
+        <span id="nombreAmigoActivo">Chateando con...</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" id="btnNotifPrivado" class="btn-notif-toggle">🔔 Notif: OFF</button>
+          <span style="font-size:11px;">Sala privada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRA NOTIFICACIONES MURO PÚBLICO -->
+    <div id="barraNotifPublico" class="barra-notif-publico oculto">
+      <span>Notificaciones del Muro Público</span>
+      <button type="button" id="btnNotifPublico" class="btn-notif-toggle">🔔 Notif: OFF</button>
+    </div>
+
+    <!-- PANEL EXCLUSIVO DEL CREADOR / ADMIN EN MURO PÚBLICO -->
+    <div id="panelAdminMuro" class="panel-admin-muro oculto">
+      <div style="font-size:12px; font-weight:800; color:#fca5a5;">
+        Controles de Creador / Admin — Muro Público
+      </div>
+      <div class="panel-admin-fila">
+        <label for="selectAutoLimpiezaMuro" style="color:var(--gris);">Auto-limpiar mensajes mayores a:</label>
+        <select id="selectAutoLimpiezaMuro">
+          <option value="0">Desactivado</option>
+          <option value="1">1 hora</option>
+          <option value="6">6 horas</option>
+          <option value="24">24 horas</option>
+          <option value="168">7 días</option>
+          <option value="720">30 días</option>
+          <option value="8760">1 año (365 días)</option>
+        </select>
+        <button type="button" id="btnGuardarTiempoMuro" class="btn-mini-azul">Guardar tiempo</button>
+        <button type="button" id="btnEjecutarLimpiezaAhora" class="btn-mini-rojo">Limpiar vencidos ahora</button>
+        <button type="button" id="btnLimpiarTodoMuro" class="btn-mini-rojo">Limpiar todo el muro</button>
+      </div>
+      <div id="estadoAutoLimpieza" style="font-size:11px; color:var(--gris);"></div>
+    </div>
+
+    <!-- AVISO DE MINI IA POR LENGUAJE SOEZ -->
+    <div id="alertaIaSoez" class="alerta-ia-soez oculto">
+      <span id="textoAlertaIaSoez">⚠️ Mini IA: Se detectó lenguaje soez o inapropiado. Modera tu mensaje antes de enviarlo.</span>
+      <button type="button" id="btnCerrarAlertaIa" class="btn-com-mini" style="background:rgba(0,0,0,0.35); color:white;">OK</button>
+    </div>
+
+    <!-- MURO / MENSAJES -->
+    <div id="estadoApp" class="estado-app oculto"></div>
+    <div id="feed" class="feed-publico-extendido"></div>
+
+    <!-- PANEL STICKERS Y .GIF -->
+    <div id="panelStickers" class="panel-stickers oculto">
+      <button type="button" class="sticker-opt" data-sticker="🔥">🔥</button>
+      <button type="button" class="sticker-opt" data-sticker="💀">💀</button>
+      <button type="button" class="sticker-opt" data-sticker="🚀">🚀</button>
+      <button type="button" class="sticker-opt" data-sticker="😂">😂</button>
+      <button type="button" class="sticker-opt" data-sticker="🛸">🛸</button>
+      <button type="button" class="sticker-opt" data-sticker="👀">👀</button>
+      <button type="button" class="sticker-opt" data-sticker="💯">💯</button>
+      <button type="button" class="sticker-opt" data-sticker="🎮">🎮</button>
+      <button type="button" class="sticker-opt" data-sticker="😎">😎</button>
+      <button type="button" class="sticker-opt" data-sticker="🥳">🥳</button>
+      <button type="button" class="sticker-opt-gif" data-gif-preset="party">GIF 🎉</button>
+      <button type="button" class="sticker-opt-gif" data-gif-preset="clap">GIF 👏</button>
+      <button type="button" class="sticker-opt-gif" data-gif-preset="shock">GIF 😱</button>
+      <button type="button" class="sticker-opt-gif" data-gif-preset="gg">GIF 🏆</button>
+      <button type="button" id="btnSubirGifArchivo" class="sticker-opt-gif" title="Subir archivo .GIF desde dispositivo">+ .GIF</button>
+      <input id="inputGifArchivo" type="file" accept="image/gif,.gif" class="oculto" />
+    </div>
+
+    <!-- AVISO SI SOLO EL ADMIN PUEDE HABLAR -->
+    <div id="avisoSoloCreador" class="aviso-solo-admin oculto">
+      Solo el creador de esta comunidad puede enviar mensajes aquí.
+    </div>
+
+    <!-- FORMULARIO ENVÍO -->
+    <form id="formMsg" class="envio">
+      <button type="button" id="btnToggleStickers" class="btn-icon" title="Stickers">😎</button>
+      <button type="button" id="btnAdjuntarMedia" class="btn-icon" title="Subir foto o video (máx. 1 hora)">📷</button>
+      <input id="inputMediaGaleria" type="file" accept="image/*,video/*" class="oculto" />
+      <div id="boxPreviewAdjunto" class="preview-en-barra oculto">
+        <div id="contenidoPreviewAdjunto" style="display:flex; align-items:center; gap:6px; min-width:0;"></div>
+        <button type="button" id="btnQuitarAdjunto" class="btn-quitar-barra" title="Quitar archivo">✕</button>
+      </div>
+      <input id="txtMsg" type="text" placeholder="Escribe, pega link de YouTube o .mp4..." />
+      <button type="submit" id="btnEnviarMsg" class="btn-send">Enviar</button>
+    </form>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      writeBatch,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      arrayUnion,
+      arrayRemove,
+      Timestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import {
+      getStorage,
+      ref,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+
+    // ==========================================
+    // CONFIGURACIÓN DE VERSIÓN Y ADMIN
+    // ==========================================
+    const APP_VERSION = "v10";
+    const ADMIN_EMAIL = "lifewebcreator@gmail.com";
+    const MAX_VIDEO_SEGUNDOS = 3600; // 1 hora máximo
+
+    document.querySelectorAll("[data-version-badge]").forEach((el) => {
+      el.textContent = APP_VERSION;
+    });
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBO5aeV8B-xQP70WERNktEOw1PcEEx1YFM",
+      authDomain: "lifeweb-fdd9f.firebaseapp.com",
+      projectId: "lifeweb-fdd9f",
+      storageBucket: "lifeweb-fdd9f.firebasestorage.app",
+      messagingSenderId: "541135255114",
+      appId: "1:541135255114:web:c510b09e5a730e0ddcd8b3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const EMOJIS_REACCION = ["👍", "🔥", "😂", "❤️"];
+    const STICKERS_LISTA = new Set(["🔥", "💀", "🚀", "😂", "🛸", "👀", "💯", "🎮"]);
+
+    let usuarioActual = null;
+    let esAdminApp = false;
+    let modoActual = "publico"; // "publico" | "privado" | "comunidades"
+    let amigoActivo = null;
+    let unsubscribeFeed = null;
+
+    // Estado de Comunidades y Solicitudes de Amistad
+    let todasLasComunidades = [];
+    let comunidadActiva = null;
+    let unsubscribeComunidades = null;
+    let unsubscribeComunidadActiva = null;
+    let unsubscribeSolicitudes = null;
+    let unsubscribeMiPerfil = null;
+    let panelOpcionesAbierto = false;
+    let amigosFirestoreUids = new Set();
+    let autoLimpiezaEjecutadaEnSesion = false;
+
+    // ==========================================
+    // MINI IA DETECTOR DE LENGUAJE SOEZ
+    // ==========================================
+    const TERMINOS_SOECES = [
+      "puta", "puto", "putas", "putos", "mierda", "mierdas", "verga", "vergas",
+      "coño", "cojones", "culero", "culera", "pendejo", "pendeja", "pendejos",
+      "cabron", "cabrona", "cabrones", "chingar", "chingada", "chingado", "chingatumadre",
+      "malparido", "malparida", "gonorrea", "hijueputa", "hp", "maricon", "marica",
+      "zorra", "zorras", "perra", "perras", "bastardo", "bastarda", "carajo",
+      "mamaguevo", "huevon", "huevona", "webon", "webona", "joder", "jodido",
+      "gilipollas", "imbecil", "imbécil", "estupido", "estúpido", "idiota"
+    ];
+
+    function analizarTextoConMiniIA(texto) {
+      const limpio = (texto || "").trim();
+      if (!limpio) return { bloqueado: false, motivo: "" };
+
+      const normalizado = limpio
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/0/g, "o")
+        .replace(/1/g, "i")
+        .replace(/3/g, "e")
+        .replace(/4/g, "a")
+        .replace(/@/g, "a")
+        .replace(/\$/g, "s")
+        .replace(/!/g, "i")
+        .replace(/[^a-z0-9\s]/g, " ");
+
+      const palabras = normalizado.split(/\s+/).filter(Boolean);
+      const compacta = palabras.join("");
+
+      for (const bad of TERMINOS_SOECES) {
+        const badNorm = bad
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+
+        if (palabras.includes(badNorm)) {
+          return {
+            bloqueado: true,
+            motivo: `⚠️ Mini IA detectó lenguaje soez ("${bad}") en tu mensaje. No se envió.`
+          };
+        }
+
+        if (badNorm.length >= 4 && compacta.includes(badNorm)) {
+          return {
+            bloqueado: true,
+            motivo: `⚠️ Mini IA detectó expresión soez camuflada en tu mensaje. No se envió.`
+          };
+        }
+      }
+
+      const mayusculas = (limpio.match(/[A-ZÁÉÍÓÚÑ]/g) || []).length;
+      const letras = (limpio.match(/[A-Za-zÁÉÍÓÚÑáéíóúñ]/g) || []).length;
+      if (letras >= 12 && mayusculas / letras > 0.85 && /!{2,}/.test(limpio)) {
+        return {
+          bloqueado: true,
+          motivo: "⚠️ Mini IA: Evita enviar mensajes agresivos en mayúsculas con exceso de signos."
+        };
+      }
+
+      return { bloqueado: false, motivo: "" };
+    }
+
+    const alertaIaSoez = document.getElementById("alertaIaSoez");
+    const textoAlertaIaSoez = document.getElementById("textoAlertaIaSoez");
+    const btnCerrarAlertaIa = document.getElementById("btnCerrarAlertaIa");
+
+    function mostrarAlertaIA(mensaje) {
+      if (!alertaIaSoez || !textoAlertaIaSoez) return;
+      textoAlertaIaSoez.textContent = mensaje;
+      alertaIaSoez.classList.remove("oculto");
+    }
+
+    function ocultarAlertaIA() {
+      alertaIaSoez?.classList.add("oculto");
+    }
+
+    btnCerrarAlertaIa?.addEventListener("click", ocultarAlertaIA);
+
+    // ==========================================
+    // NOTIFICACIONES INDIVIDUALES
+    // ==========================================
+    const NOTIF_STORAGE_KEY = "lifeweb_notifs_individuales_v1";
+    const inicializadoStreams = new Set();
+    const vistosPorStream = new Map();
+    const btnNotifPrivado = document.getElementById("btnNotifPrivado");
+    const barraNotifPublico = document.getElementById("barraNotifPublico");
+    const btnNotifPublico = document.getElementById("btnNotifPublico");
+
+    function lwLeerMapaNotifs() {
+      try {
+        return JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function lwGuardarMapaNotifs(mapa) {
+      localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(mapa));
+    }
+
+    // Por defecto las notificaciones de mensajes de usuarios están desactivadas (false)
+    function lwNotifActiva(claveCanal) {
+      const mapa = lwLeerMapaNotifs();
+      return mapa[claveCanal] === true;
+    }
+
+    async function lwAlternarNotifCanal(claveCanal) {
+      const mapa = lwLeerMapaNotifs();
+      const nuevoEstado = !Boolean(mapa[claveCanal]);
+
+      if (nuevoEstado && "Notification" in window && Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch {}
+      }
+
+      mapa[claveCanal] = nuevoEstado;
+      lwGuardarMapaNotifs(mapa);
+      lwActualizarBotonesNotif();
+    }
+
+    function lwActualizarBotonesNotif() {
+      if (btnNotifPublico) {
+        const activaPub = lwNotifActiva("publico");
+        btnNotifPublico.classList.toggle("activa", activaPub);
+        btnNotifPublico.textContent = activaPub ? "🔔 Notif: ON" : "🔔 Notif: OFF";
+      }
+      if (btnNotifPrivado && amigoActivo?.uid) {
+        const clavePriv = `privado_${amigoActivo.uid}`;
+        const activaPriv = lwNotifActiva(clavePriv);
+        btnNotifPrivado.classList.toggle("activa", activaPriv);
+        btnNotifPrivado.textContent = activaPriv ? "🔔 Notif: ON" : "🔔 Notif: OFF";
+      }
+      if (comunidadActiva?.id && modoActual === "comunidades") {
+        pintarCabeceraComunidad(comunidadActiva);
+      }
+    }
+
+    function dispararNotificacionIndividual(claveCanal, titulo, cuerpo) {
+      if (!lwNotifActiva(claveCanal)) return;
+      if (!("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+
+      try {
+        const n = new Notification(titulo, {
+          body: cuerpo || "Nuevo mensaje",
+          tag: `${claveCanal}_${Date.now()}`
+        });
+        n.onclick = () => {
+          window.focus();
+          n.close();
+        };
+      } catch (e) {
+        console.warn("No se pudo mostrar notificación del navegador:", e);
+      }
+    }
+
+    function procesarNuevosMensajesParaNotif(streamKey, claveCanal, docs, prefijoTitulo) {
+      let vistos = vistosPorStream.get(streamKey);
+      if (!vistos) {
+        vistos = new Set();
+        vistosPorStream.set(streamKey, vistos);
+      }
+
+      if (!inicializadoStreams.has(streamKey)) {
+        docs.forEach((d) => vistos.add(d.id));
+        inicializadoStreams.add(streamKey);
+        return;
+      }
+
+      docs.forEach((docSnap) => {
+        if (vistos.has(docSnap.id)) return;
+        vistos.add(docSnap.id);
+
+        const data = docSnap.data() || {};
+        if (!usuarioActual || data.autorUid === usuarioActual.uid) return;
+
+        const autor = data.autorApodo || "usuario";
+        const texto = (data.texto || "").trim();
+        const detalle = texto || (data.mediaTipo?.startsWith("video/") ? "envió un video" : data.mediaUrl ? "envió una foto" : "envió un mensaje");
+        const titulo = prefijoTitulo ? `${prefijoTitulo} · @${autor}` : `@${autor}`;
+        dispararNotificacionIndividual(claveCanal, titulo, detalle);
+      });
+    }
+
+    btnNotifPublico?.addEventListener("click", () => lwAlternarNotifCanal("publico"));
+    btnNotifPrivado?.addEventListener("click", () => {
+      if (!amigoActivo?.uid) return;
+      lwAlternarNotifCanal(`privado_${amigoActivo.uid}`);
+    });
+
+    // ==========================================
+    // REFERENCIAS DOM
+    // ==========================================
+    const vistaAuth = document.getElementById("vistaAuth");
+    const vistaApp = document.getElementById("vistaApp");
+    const apodoInput = document.getElementById("apodo");
+    const correoInput = document.getElementById("correo");
+    const claveInput = document.getElementById("clave");
+    const btnLogin = document.getElementById("btnLogin");
+    const btnRegistro = document.getElementById("btnRegistro");
+    const errorAuth = document.getElementById("errorAuth");
+
+    const yoSpan = document.getElementById("yo");
+    const badgeAdmin = document.getElementById("badgeAdmin");
+    const btnSalir = document.getElementById("btnSalir");
+    const tabPublico = document.getElementById("tabPublico");
+    const tabComunidades = document.getElementById("tabComunidades");
+    const tabPrivado = document.getElementById("tabPrivado");
+    const zonaComunidades = document.getElementById("zonaComunidades");
+    const zonaPrivado = document.getElementById("zonaPrivado");
+
+    // Búsqueda por apodo y solicitudes
+    const inputBuscarApodo = document.getElementById("inputBuscarApodo");
+    const btnBuscarApodo = document.getElementById("btnBuscarApodo");
+    const panelResultadosApodo = document.getElementById("panelResultadosApodo");
+    const panelSolicitudesAmistad = document.getElementById("panelSolicitudesAmistad");
+    const listaSolicitudesAmistad = document.getElementById("listaSolicitudesAmistad");
+
+    const avisoAgregarContactoWa = document.getElementById("avisoAgregarContactoWa");
+    const textoAgregarContactoWa = document.getElementById("textoAgregarContactoWa");
+    const btnAgregarContactoWa = document.getElementById("btnAgregarContactoWa");
+    const bannerChatActivo = document.getElementById("bannerChatActivo");
+    const nombreAmigoActivo = document.getElementById("nombreAmigoActivo");
+
+    // Admin Muro Público
+    const panelAdminMuro = document.getElementById("panelAdminMuro");
+    const selectAutoLimpiezaMuro = document.getElementById("selectAutoLimpiezaMuro");
+    const btnGuardarTiempoMuro = document.getElementById("btnGuardarTiempoMuro");
+    const btnEjecutarLimpiezaAhora = document.getElementById("btnEjecutarLimpiezaAhora");
+    const btnLimpiarTodoMuro = document.getElementById("btnLimpiarTodoMuro");
+    const estadoAutoLimpieza = document.getElementById("estadoAutoLimpieza");
+
+    // Referencias Comunidades
+    const panelListaComunidades = document.getElementById("panelListaComunidades");
+    const inputBuscarComunidad = document.getElementById("inputBuscarComunidad");
+    const btnToggleCrearCom = document.getElementById("btnToggleCrearCom");
+    const boxCrearComunidad = document.getElementById("boxCrearComunidad");
+    const comNombreInput = document.getElementById("comNombre");
+    const comDescInput = document.getElementById("comDesc");
+    const comFotoInput = document.getElementById("comFotoInput");
+    const btnGuardarComunidad = document.getElementById("btnGuardarComunidad");
+    const btnCancelarComunidad = document.getElementById("btnCancelarComunidad");
+    const listaMisComunidades = document.getElementById("listaMisComunidades");
+    const listaComunidadesRecientes = document.getElementById("listaComunidadesRecientes");
+
+    const cabeceraComunidadActiva = document.getElementById("cabeceraComunidadActiva");
+    const btnVolverComunidades = document.getElementById("btnVolverComunidades");
+    const comActivaAvatar = document.getElementById("comActivaAvatar");
+    const comActivaTitulo = document.getElementById("comActivaTitulo");
+    const comActivaSub = document.getElementById("comActivaSub");
+    const comBotonesAccion = document.getElementById("comBotonesAccion");
+    const panelOpcionesComunidad = document.getElementById("panelOpcionesComunidad");
+
+    let archivoAdjuntoPendiente = null;
+    const boxPreviewAdjunto = document.getElementById("boxPreviewAdjunto");
+    const contenidoPreviewAdjunto = document.getElementById("contenidoPreviewAdjunto");
+    const btnQuitarAdjunto = document.getElementById("btnQuitarAdjunto");
+    const estadoApp = document.getElementById("estadoApp");
+    const feed = document.getElementById("feed");
+
+    function mostrarEstadoApp(texto, esError = false) {
+      if (!estadoApp) return;
+      if (!texto) {
+        estadoApp.textContent = "";
+        estadoApp.classList.add("oculto");
+        return;
+      }
+      estadoApp.textContent = texto;
+      estadoApp.style.color = esError ? "#fda4af" : "var(--gris)";
+      estadoApp.classList.remove("oculto");
+    }
+
+    const panelStickers = document.getElementById("panelStickers");
+    const btnToggleStickers = document.getElementById("btnToggleStickers");
+    const btnAdjuntarMedia = document.getElementById("btnAdjuntarMedia");
+    const inputMediaGaleria = document.getElementById("inputMediaGaleria");
+    const avisoSoloCreador = document.getElementById("avisoSoloCreador");
+    const formMsg = document.getElementById("formMsg");
+    const txtMsg = document.getElementById("txtMsg");
+    const btnEnviarMsg = document.getElementById("btnEnviarMsg");
+
+    function mostrarErrorAuth(msg) {
+      errorAuth.textContent = msg;
+    }
+
+    function obtenerIdSala(uid1, uid2) {
+      return [uid1, uid2].sort().join("_");
+    }
+
+    function extraerYouTubeId(texto) {
+      if (!texto) return null;
+      const match = texto.match(
+        /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+      );
+      return match ? match[1] : null;
+    }
+
+    function extraerUrlMp4(texto) {
+      if (!texto) return null;
+      const match = texto.match(/(https?:\/\/[^\s]+\.mp4(?:\?[^\s]*)?)/i);
+      return match ? match[1] : null;
+    }
+
+    function esSoloSticker(texto) {
+      return STICKERS_LISTA.has(texto.trim());
+    }
+
+    function limpiarSuscripcionesActivas() {
+      if (unsubscribeFeed) {
+        unsubscribeFeed();
+        unsubscribeFeed = null;
+      }
+      if (unsubscribeComunidadActiva) {
+        unsubscribeComunidadActiva();
+        unsubscribeComunidadActiva = null;
+      }
+    }
+
+    function limpiarSuscripcionesGlobales() {
+      limpiarSuscripcionesActivas();
+      if (unsubscribeComunidades) {
+        unsubscribeComunidades();
+        unsubscribeComunidades = null;
+      }
+      if (unsubscribeSolicitudes) {
+        unsubscribeSolicitudes();
+        unsubscribeSolicitudes = null;
+      }
+      if (unsubscribeMiPerfil) {
+        unsubscribeMiPerfil();
+        unsubscribeMiPerfil = null;
+      }
+      if (unsubscribeInvitacionesCom) {
+        unsubscribeInvitacionesCom();
+        unsubscribeInvitacionesCom = null;
+      }
+    }
+
+    function leerArchivoComoDataUrl(archivo) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error("No se pudo leer el archivo."));
+        reader.readAsDataURL(archivo);
+      });
+    }
+
+    function comprimirImagenSiHaceFalta(archivo, maxLado = 900, calidad = 0.72) {
+      return new Promise((resolve) => {
+        if (!archivo || !archivo.type.startsWith("image/")) {
+          resolve(null);
+          return;
+        }
+        const img = new Image();
+        const urlObj = URL.createObjectURL(archivo);
+        img.onload = () => {
+          URL.revokeObjectURL(urlObj);
+          let { width, height } = img;
+          if (width > maxLado || height > maxLado) {
+            if (width > height) {
+              height = Math.round((height * maxLado) / width);
+              width = maxLado;
+            } else {
+              width = Math.round((width * maxLado) / height);
+              height = maxLado;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", calidad));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(urlObj);
+          resolve(null);
+        };
+        img.src = urlObj;
+      });
+    }
+
+    function obtenerDuracionVideoSegundos(archivo) {
+      return new Promise((resolve, reject) => {
+        const vid = document.createElement("video");
+        vid.preload = "metadata";
+        const urlObj = URL.createObjectURL(archivo);
+        const timer = setTimeout(() => {
+          URL.revokeObjectURL(urlObj);
+          resolve(0);
+        }, 5000);
+
+        vid.onloadedmetadata = () => {
+          clearTimeout(timer);
+          const dur = Number(vid.duration || 0);
+          URL.revokeObjectURL(urlObj);
+          resolve(dur);
+        };
+        vid.onerror = () => {
+          clearTimeout(timer);
+          URL.revokeObjectURL(urlObj);
+          reject(new Error("No se pudo leer la duración del video."));
+        };
+        vid.src = urlObj;
+      });
+    }
+
+    function conTimeout(promesa, ms = 12000, etiqueta = "Tiempo de espera agotado") {
+      return Promise.race([
+        promesa,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(etiqueta)), ms))
+      ]);
+    }
+
+    async function subirArchivoStorage(carpeta, archivo, opciones = {}) {
+      const permitirFallbackLocal = opciones.permitirFallbackLocal !== false;
+      const nombreLimpio = (archivo.name || "archivo").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const ruta = `${carpeta}/${usuarioActual.uid}/${Date.now()}_${nombreLimpio}`;
+      const archivoRef = ref(storage, ruta);
+
+      const esVideo = archivo.type?.startsWith("video/");
+      const timeoutSubida = esVideo ? 60000 : 12000;
+
+      try {
+        await conTimeout(
+          uploadBytes(archivoRef, archivo),
+          timeoutSubida,
+          "Storage tardó demasiado en responder."
+        );
+        return await conTimeout(
+          getDownloadURL(archivoRef),
+          10000,
+          "No se pudo obtener el enlace del archivo."
+        );
+      } catch (err) {
+        if (permitirFallbackLocal && archivo.type.startsWith("image/")) {
+          const comprimida = await comprimirImagenSiHaceFalta(archivo, 850, 0.7);
+          if (comprimida && comprimida.length < 750000) {
+            return comprimida;
+          }
+          const rawDataUrl = await leerArchivoComoDataUrl(archivo);
+          if (rawDataUrl && rawDataUrl.length < 750000) {
+            return rawDataUrl;
+          }
+        }
+        throw err;
+      }
+    }
+
+    function actualizarEstadoControlesEnvio() {
+      if (!usuarioActual) return;
+
+      // Permitir adjuntar fotos/videos en Muro Público, Comunidades y Chat Privado
+      btnAdjuntarMedia.classList.remove("oculto");
+
+      avisoSoloCreador.classList.add("oculto");
+      formMsg.classList.remove("oculto");
+      txtMsg.disabled = false;
+      btnEnviarMsg.disabled = false;
+      btnToggleStickers.disabled = false;
+
+      if (modoActual === "comunidades") {
+        if (!comunidadActiva) {
+          formMsg.classList.add("oculto");
+          panelStickers.classList.add("oculto");
+          return;
+        }
+
+        const miembros = Array.isArray(comunidadActiva.miembros) ? comunidadActiva.miembros : [];
+        const esMiembro = miembros.includes(usuarioActual.uid);
+        const esCreador = comunidadActiva.creadorUid === usuarioActual.uid;
+        const soloCreador = Boolean(comunidadActiva.soloCreador);
+
+        if (!esMiembro && !esAdminApp) {
+          formMsg.classList.add("oculto");
+          panelStickers.classList.add("oculto");
+          avisoSoloCreador.classList.remove("oculto");
+          avisoSoloCreador.textContent = "Únete a esta comunidad para poder enviar mensajes.";
+          return;
+        }
+
+        if (soloCreador && !esCreador && !esAdminApp) {
+          formMsg.classList.add("oculto");
+          panelStickers.classList.add("oculto");
+          avisoSoloCreador.classList.remove("oculto");
+          avisoSoloCreador.textContent = "Solo el creador de esta comunidad puede enviar mensajes aquí.";
+          return;
+        }
+      }
+    }
+
+    async function guardarPerfilUsuario(user, apodoCustom) {
+      const apodoFinal = (apodoCustom || user.displayName || user.email.split("@")[0]).trim();
+      const apodoLower = apodoFinal.toLowerCase();
+      if (!user.displayName && apodoFinal) {
+        await updateProfile(user, { displayName: apodoFinal });
+      }
+      await setDoc(
+        doc(db, "usuarios", user.uid),
+        {
+          uid: user.uid,
+          email: user.email.toLowerCase(),
+          apodo: apodoFinal,
+          apodoLower,
+          actualizadoEn: serverTimestamp()
+        },
+        { merge: true }
+      );
+    }
+
+    // ==========================================
+    // AUTO-LIMPIEZA DE MURO PÚBLICO AL ENTRAR CUALQUIER USUARIO
+    // ==========================================
+    async function ejecutarAutoLimpiezaMuroSiCorresponde() {
+      if (!usuarioActual || autoLimpiezaEjecutadaEnSesion) return;
+      autoLimpiezaEjecutadaEnSesion = true;
+
+      try {
+        const cfgSnap = await getDoc(doc(db, "config_app", "muro_publico"));
+        if (!cfgSnap.exists()) return;
+
+        const cfg = cfgSnap.data() || {};
+        const horasLimite = Number(cfg.horasExpiracion || 0);
+        if (!horasLimite || horasLimite <= 0) {
+          if (esAdminApp && estadoAutoLimpieza) {
+            estadoAutoLimpieza.textContent = "Auto-limpieza desactivada.";
+          }
+          return;
+        }
+
+        if (esAdminApp && selectAutoLimpiezaMuro) {
+          selectAutoLimpiezaMuro.value = String(horasLimite);
+        }
+
+        const msLimite = horasLimite * 60 * 60 * 1000;
+        const corteDate = new Date(Date.now() - msLimite);
+        const corteTimestamp = Timestamp.fromDate(corteDate);
+
+        const qVencidos = query(
+          collection(db, "publicaciones"),
+          where("creadoEn", "<", corteTimestamp)
+        );
+        const snapVencidos = await getDocs(qVencidos);
+
+        if (!snapVencidos.empty) {
+          const batch = writeBatch(db);
+          snapVencidos.forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+
+        if (esAdminApp && estadoAutoLimpieza) {
+          estadoAutoLimpieza.textContent = `Regla activa: borrar mensajes > ${horasLimite}h. Revisados/borrados al entrar: ${snapVencidos.size}.`;
+        }
+      } catch (err) {
+        console.warn("Auto-limpieza de muro público:", err.message);
+      }
+    }
+
+    btnGuardarTiempoMuro?.addEventListener("click", async () => {
+      if (!esAdminApp) return;
+      const horas = Number(selectAutoLimpiezaMuro.value || 0);
+      try {
+        await setDoc(
+          doc(db, "config_app", "muro_publico"),
+          {
+            horasExpiracion: horas,
+            actualizadoPor: usuarioActual.email,
+            actualizadoEn: serverTimestamp()
+          },
+          { merge: true }
+        );
+        autoLimpiezaEjecutadaEnSesion = false;
+        await ejecutarAutoLimpiezaMuroSiCorresponde();
+        alert(horas > 0 ? `Auto-limpieza configurada a ${horas} hora(s).` : "Auto-limpieza desactivada.");
+      } catch (err) {
+        alert(`Error al guardar configuración: ${err.message}`);
+      }
+    });
+
+    btnEjecutarLimpiezaAhora?.addEventListener("click", async () => {
+      if (!esAdminApp) return;
+      autoLimpiezaEjecutadaEnSesion = false;
+      await ejecutarAutoLimpiezaMuroSiCorresponde();
+      alert("Limpieza de mensajes vencidos ejecutada.");
+    });
+
+    btnLimpiarTodoMuro?.addEventListener("click", async () => {
+      if (!esAdminApp) return;
+      const ok = confirm("¿Borrar TODOS los mensajes del Muro Público? Esta acción no se puede deshacer.");
+      if (!ok) return;
+      try {
+        const snap = await getDocs(collection(db, "publicaciones"));
+        const batch = writeBatch(db);
+        snap.forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+        alert("Muro Público limpiado por completo.");
+      } catch (err) {
+        alert(`Error al limpiar el muro: ${err.message}`);
+      }
+    });
+
+    // ==========================================
+    // AUTENTICACIÓN
+    // ==========================================
+    btnRegistro.addEventListener("click", async () => {
+      mostrarErrorAuth("");
+      const apodo = apodoInput.value.trim();
+      const email = correoInput.value.trim().toLowerCase();
+      const password = claveInput.value;
+
+      if (!email || !password) {
+        mostrarErrorAuth("Ingresa tu correo y contraseña (mínimo 6 caracteres).");
+        return;
+      }
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await guardarPerfilUsuario(cred.user, apodo || email.split("@")[0]);
+      } catch (err) {
+        mostrarErrorAuth(err.message);
+      }
+    });
+
+    btnLogin.addEventListener("click", async () => {
+      mostrarErrorAuth("");
+      const email = correoInput.value.trim().toLowerCase();
+      const password = claveInput.value;
+      const apodo = apodoInput.value.trim();
+
+      if (!email || !password) {
+        mostrarErrorAuth("Ingresa tu correo y contraseña.");
+        return;
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (apodo) {
+          await guardarPerfilUsuario(cred.user, apodo);
+        }
+      } catch (err) {
+        mostrarErrorAuth(err.message);
+      }
+    });
+
+    btnSalir.addEventListener("click", async () => {
+      limpiarSuscripcionesGlobales();
+      comunidadActiva = null;
+      amigoActivo = null;
+      autoLimpiezaEjecutadaEnSesion = false;
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        usuarioActual = user;
+        esAdminApp = (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+        badgeAdmin?.classList.toggle("oculto", !esAdminApp);
+        panelAdminMuro?.classList.toggle("oculto", !esAdminApp);
+
+        await guardarPerfilUsuario(user, apodoInput.value.trim());
+        const nombreMostrar = user.displayName || user.email.split("@")[0];
+        yoSpan.textContent = `@${nombreMostrar}`;
+        vistaAuth.classList.add("oculto");
+        vistaApp.classList.remove("oculto");
+
+        suscribirMiPerfilYAmigos();
+        suscribirSolicitudesAmistad();
+        suscribirInvitacionesComunidades();
+        suscribirListaComunidades();
+        cambiarPestana("publico");
+        ejecutarAutoLimpiezaMuroSiCorresponde();
+      } else {
+        usuarioActual = null;
+        esAdminApp = false;
+        amigoActivo = null;
+        comunidadActiva = null;
+        autoLimpiezaEjecutadaEnSesion = false;
+        badgeAdmin?.classList.add("oculto");
+        panelAdminMuro?.classList.add("oculto");
+        limpiarSuscripcionesGlobales();
+        vistaApp.classList.add("oculto");
+        vistaAuth.classList.remove("oculto");
+      }
+    });
+
+    function cambiarPestana(nuevaPestana) {
+      modoActual = nuevaPestana;
+      panelStickers.classList.add("oculto");
+      limpiarSuscripcionesActivas();
+
+      tabPublico.classList.toggle("activa", modoActual === "publico");
+      tabComunidades.classList.toggle("activa", modoActual === "comunidades");
+      tabPrivado.classList.toggle("activa", modoActual === "privado");
+
+      zonaComunidades.classList.toggle("oculto", modoActual !== "comunidades");
+      zonaPrivado.classList.toggle("oculto", modoActual !== "privado");
+      barraNotifPublico?.classList.toggle("oculto", modoActual !== "publico");
+      panelAdminMuro?.classList.toggle("oculto", !(modoActual === "publico" && esAdminApp));
+      feed.classList.toggle("feed-publico-extendido", modoActual === "publico");
+      lwActualizarBotonesNotif();
+
+      if (modoActual === "publico") {
+        comunidadActiva = null;
+        actualizarEstadoControlesEnvio();
+        suscribirFeedPublico();
+      } else if (modoActual === "privado") {
+        comunidadActiva = null;
+        actualizarEstadoControlesEnvio();
+        if (amigoActivo) {
+          actualizarAvisoContactoWa(amigoActivo);
+          suscribirChatPrivado(amigoActivo);
+        } else {
+          avisoAgregarContactoWa.classList.add("oculto");
+          feed.innerHTML = `<p style="color:var(--gris); font-size:13px; text-align:center; margin:auto;">Busca un usuario por su apodo y mándale solicitud de amistad para chatear.</p>`;
+        }
+      } else if (modoActual === "comunidades") {
+        avisoAgregarContactoWa.classList.add("oculto");
+        if (comunidadActiva) {
+          abrirVistaComunidadActiva(comunidadActiva.id);
+        } else {
+          mostrarDirectorioComunidades();
+        }
+      }
+    }
+
+    tabPublico.addEventListener("click", () => cambiarPestana("publico"));
+    tabComunidades.addEventListener("click", () => cambiarPestana("comunidades"));
+    tabPrivado.addEventListener("click", () => cambiarPestana("privado"));
+
+    // ==========================================
+    // COMUNIDADES
+    // ==========================================
+    function suscribirListaComunidades() {
+      if (unsubscribeComunidades) unsubscribeComunidades();
+      const q = query(collection(db, "comunidades"), orderBy("creadoEn", "desc"));
+      unsubscribeComunidades = onSnapshot(q, (snapshot) => {
+        todasLasComunidades = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (modoActual === "comunidades" && !comunidadActiva) {
+          renderizarDirectorioComunidades();
+        }
+      });
+    }
+
+    function mostrarDirectorioComunidades() {
+      comunidadActiva = null;
+      panelOpcionesAbierto = false;
+      panelListaComunidades.classList.remove("oculto");
+      cabeceraComunidadActiva.classList.add("oculto");
+      panelOpcionesComunidad.classList.add("oculto");
+      panelOpcionesComunidad.innerHTML = "";
+      feed.innerHTML = `<p style="color:var(--gris); font-size:13px; text-align:center; margin:auto;">Selecciona o crea una comunidad arriba para entrar a su chat.</p>`;
+      actualizarEstadoControlesEnvio();
+      renderizarDirectorioComunidades();
+    }
+
+    function crearTarjetaComunidad(com) {
+      const miembros = Array.isArray(com.miembros) ? com.miembros : [];
+      const esMiembro = usuarioActual && miembros.includes(usuarioActual.uid);
+      const esCreador = usuarioActual && com.creadorUid === usuarioActual.uid;
+
+      const card = document.createElement("div");
+      card.className = "card-comunidad";
+
+      const header = document.createElement("div");
+      header.className = "card-com-header";
+
+      if (com.fotoUrl) {
+        const img = document.createElement("img");
+        img.src = com.fotoUrl;
+        img.alt = com.nombre || "Comunidad";
+        img.className = "avatar-com";
+        header.appendChild(img);
+      } else {
+        const divAvatar = document.createElement("div");
+        divAvatar.className = "avatar-com";
+        divAvatar.textContent = (com.nombre || "C").trim().charAt(0).toUpperCase() || "C";
+        header.appendChild(divAvatar);
+      }
+
+      const info = document.createElement("div");
+      info.className = "card-com-info";
+      const h4 = document.createElement("h4");
+      h4.textContent = com.nombre || "Sin nombre";
+      if (esComunidadPrivada(com)) {
+        const badgeInc = document.createElement("span");
+        badgeInc.className = "badge-privada-incognito";
+        badgeInc.textContent = "🕵️‍♂️ Privada";
+        h4.appendChild(badgeInc);
+      }
+      const p = document.createElement("p");
+      p.textContent = com.descripcion || "Sin descripción";
+      info.appendChild(h4);
+      info.appendChild(p);
+      header.appendChild(info);
+
+      const meta = document.createElement("div");
+      meta.className = "card-com-meta";
+      const spanMiembros = document.createElement("span");
+      spanMiembros.textContent = `${miembros.length} ${miembros.length === 1 ? "miembro" : "miembros"}`;
+      const spanModo = document.createElement("span");
+      spanModo.textContent = com.soloCreador ? "🔒 Solo creador" : "💬 Todos hablan";
+      meta.appendChild(spanMiembros);
+      meta.appendChild(spanModo);
+
+      const acciones = document.createElement("div");
+      acciones.style.display = "flex";
+      acciones.style.gap = "6px";
+      acciones.style.flexWrap = "wrap";
+
+      const btnEntrar = document.createElement("button");
+      btnEntrar.type = "button";
+      btnEntrar.className = "btn-com-mini";
+      btnEntrar.style.background = "var(--azul)";
+      btnEntrar.style.color = "#082f49";
+      btnEntrar.style.flex = "1";
+      btnEntrar.textContent = "Abrir";
+      btnEntrar.addEventListener("click", () => abrirVistaComunidadActiva(com.id));
+      acciones.appendChild(btnEntrar);
+
+      if (!esCreador && usuarioActual) {
+        const btnUnirSalir = document.createElement("button");
+        btnUnirSalir.type = "button";
+        btnUnirSalir.className = "btn-com-mini";
+        if (esMiembro) {
+          btnUnirSalir.style.background = "var(--bg)";
+          btnUnirSalir.style.color = "#fda4af";
+          btnUnirSalir.textContent = "Salir";
+          btnUnirSalir.addEventListener("click", () => salirDeComunidad(com.id));
+        } else {
+          btnUnirSalir.style.background = "#22c55e";
+          btnUnirSalir.style.color = "#052e16";
+          btnUnirSalir.textContent = "Unirme";
+          btnUnirSalir.addEventListener("click", () => unirseAComunidad(com.id));
+        }
+        acciones.appendChild(btnUnirSalir);
+      }
+
+      if (esAdminApp) {
+        const btnBorrarAdmin = document.createElement("button");
+        btnBorrarAdmin.type = "button";
+        btnBorrarAdmin.className = "btn-com-mini";
+        btnBorrarAdmin.style.background = "var(--rojo)";
+        btnBorrarAdmin.style.color = "white";
+        btnBorrarAdmin.textContent = "🗑";
+        btnBorrarAdmin.title = "Borrar comunidad (Admin)";
+        btnBorrarAdmin.addEventListener("click", () => eliminarComunidadCompleta(com.id));
+        acciones.appendChild(btnBorrarAdmin);
+      }
+
+      card.appendChild(header);
+      card.appendChild(meta);
+      card.appendChild(acciones);
+      return card;
+    }
+
+    function renderizarDirectorioComunidades() {
+      const filtro = (inputBuscarComunidad.value || "").trim().toLowerCase();
+      const visibles = todasLasComunidades.filter((c) => puedeVerComunidad(c));
+      const filtradas = filtro
+        ? visibles.filter((c) => (c.nombre || "").toLowerCase().includes(filtro))
+        : visibles;
+
+      const uid = usuarioActual?.uid;
+      const mias = filtradas.filter(
+        (c) => c.creadorUid === uid || (Array.isArray(c.miembros) && c.miembros.includes(uid))
+      );
+      const recientes = filtradas.slice(0, 12);
+
+      listaMisComunidades.innerHTML = "";
+      if (mias.length === 0) {
+        listaMisComunidades.innerHTML = `<p style="color:var(--gris); font-size:12px;">Aún no estás en ninguna comunidad.</p>`;
+      } else {
+        mias.forEach((c) => listaMisComunidades.appendChild(crearTarjetaComunidad(c)));
+      }
+
+      listaComunidadesRecientes.innerHTML = "";
+      if (recientes.length === 0) {
+        listaComunidadesRecientes.innerHTML = `<p style="color:var(--gris); font-size:12px;">No se encontraron comunidades.</p>`;
+      } else {
+        recientes.forEach((c) => listaComunidadesRecientes.appendChild(crearTarjetaComunidad(c)));
+      }
+    }
+
+    inputBuscarComunidad.addEventListener("input", renderizarDirectorioComunidades);
+
+    btnToggleCrearCom.addEventListener("click", () => {
+      boxCrearComunidad.classList.toggle("oculto");
+    });
+
+    btnCancelarComunidad.addEventListener("click", () => {
+      boxCrearComunidad.classList.add("oculto");
+      comNombreInput.value = "";
+      comDescInput.value = "";
+      comFotoInput.value = "";
+      if (comEsPrivadaInput) comEsPrivadaInput.checked = false;
+    });
+
+    btnGuardarComunidad.addEventListener("click", async () => {
+      if (!usuarioActual) return;
+      const nombre = comNombreInput.value.trim();
+      const descripcion = comDescInput.value.trim();
+      const archivoFoto = comFotoInput.files?.[0] || null;
+
+      if (!nombre) {
+        alert("Escribe un nombre para la comunidad.");
+        return;
+      }
+
+      btnGuardarComunidad.disabled = true;
+      btnGuardarComunidad.textContent = "Creando...";
+
+      mostrarEstadoApp("Creando comunidad...");
+      try {
+        let fotoUrl = "";
+        if (archivoFoto) {
+          try {
+            fotoUrl = await conTimeout(
+              subirArchivoStorage("comunidades_avatares", archivoFoto),
+              5000,
+              "Tiempo de espera de foto agotado."
+            );
+          } catch (errFoto) {
+            console.warn("Foto de comunidad omitida por tiempo/Storage:", errFoto);
+            const mini = await comprimirImagenSiHaceFalta(archivoFoto, 420, 0.65);
+            if (mini && mini.length < 220000) {
+              fotoUrl = mini;
+            }
+          }
+        }
+
+        const datosComunidad = {
+          nombre,
+          descripcion,
+          fotoUrl,
+          creadorUid: usuarioActual.uid,
+          creadorApodo: usuarioActual.displayName || usuarioActual.email.split("@")[0],
+          miembros: [usuarioActual.uid],
+          esPrivada: Boolean(comEsPrivadaInput?.checked),
+          invitados: [usuarioActual.uid],
+          soloCreador: false,
+          creadoEn: serverTimestamp()
+        };
+
+        const nuevaRef = await conTimeout(
+          addDoc(collection(db, "comunidades"), datosComunidad),
+          10000,
+          "Firestore tardó demasiado en responder al crear la comunidad."
+        );
+
+        const comunidadRecienCreada = {
+          id: nuevaRef.id,
+          ...datosComunidad,
+          creadoEn: new Date()
+        };
+
+        if (!todasLasComunidades.some((c) => c.id === nuevaRef.id)) {
+          todasLasComunidades = [comunidadRecienCreada, ...todasLasComunidades];
+        }
+
+        comNombreInput.value = "";
+        comDescInput.value = "";
+        comFotoInput.value = "";
+        if (comEsPrivadaInput) comEsPrivadaInput.checked = false;
+        boxCrearComunidad.classList.add("oculto");
+        mostrarEstadoApp("");
+        renderizarDirectorioComunidades();
+        abrirVistaComunidadActiva(nuevaRef.id);
+      } catch (err) {
+        mostrarEstadoApp(`Error al crear comunidad: ${err.message}`, true);
+        alert(`No se pudo crear la comunidad: ${err.message}`);
+      } finally {
+        btnGuardarComunidad.disabled = false;
+        btnGuardarComunidad.textContent = "Crear comunidad";
+      }
+    });
+
+    async function unirseAComunidad(comId) {
+      if (!usuarioActual) return;
+      try {
+        await updateDoc(doc(db, "comunidades", comId), {
+          miembros: arrayUnion(usuarioActual.uid)
+        });
+      } catch (err) {
+        alert(`Error al unirte: ${err.message}`);
+      }
+    }
+
+    async function salirDeComunidad(comId) {
+      if (!usuarioActual) return;
+      const confirmar = confirm("¿Salir de esta comunidad?");
+      if (!confirmar) return;
+      try {
+        await updateDoc(doc(db, "comunidades", comId), {
+          miembros: arrayRemove(usuarioActual.uid)
+        });
+        if (comunidadActiva?.id === comId) {
+          mostrarDirectorioComunidades();
+        }
+      } catch (err) {
+        alert(`Error al salir: ${err.message}`);
+      }
+    }
+
+    async function expulsarMiembro(comId, targetUid) {
+      if (!usuarioActual || targetUid === usuarioActual.uid) return;
+      const confirmar = confirm("¿Expulsar a este miembro de la comunidad?");
+      if (!confirmar) return;
+      try {
+        await updateDoc(doc(db, "comunidades", comId), {
+          miembros: arrayRemove(targetUid)
+        });
+      } catch (err) {
+        alert(`No se pudo expulsar al miembro: ${err.message}`);
+      }
+    }
+
+    async function alternarModoHabla(comId, nuevoValorSoloCreador) {
+      try {
+        await updateDoc(doc(db, "comunidades", comId), {
+          soloCreador: Boolean(nuevoValorSoloCreador)
+        });
+      } catch (err) {
+        alert(`No se pudo cambiar el modo de chat: ${err.message}`);
+      }
+    }
+
+    async function limpiarChatComunidadCompleta(comId) {
+      if (!usuarioActual) return;
+      const confirmar = confirm("¿Vaciar por completo el chat de esta comunidad?");
+      if (!confirmar) return;
+      try {
+        const msgsSnap = await getDocs(collection(db, "comunidades", comId, "mensajes"));
+        const batch = writeBatch(db);
+        msgsSnap.forEach((m) => batch.delete(m.ref));
+        await batch.commit();
+        alert("Chat de la comunidad vaciado.");
+      } catch (err) {
+        alert(`Error al limpiar el chat de la comunidad: ${err.message}`);
+      }
+    }
+
+    async function eliminarComunidadCompleta(comId) {
+      if (!usuarioActual) return;
+      const confirmar = confirm("¿Eliminar esta comunidad y todos sus mensajes? Esta acción no se puede deshacer.");
+      if (!confirmar) return;
+
+      try {
+        const msgsSnap = await getDocs(collection(db, "comunidades", comId, "mensajes"));
+        const batch = writeBatch(db);
+        msgsSnap.forEach((m) => batch.delete(m.ref));
+        batch.delete(doc(db, "comunidades", comId));
+        await batch.commit();
+
+        if (comunidadActiva?.id === comId) {
+          mostrarDirectorioComunidades();
+        }
+      } catch (err) {
+        alert(`Error al eliminar comunidad: ${err.message}`);
+      }
+    }
+
+    async function denunciarMensajeComunidad(comId, msgId) {
+      if (!usuarioActual) return;
+      try {
+        await updateDoc(doc(db, "comunidades", comId, "mensajes", msgId), {
+          denuncias: arrayUnion(usuarioActual.uid)
+        });
+        alert("Mensaje denunciado.");
+      } catch (err) {
+        alert(`No se pudo enviar la denuncia: ${err.message}`);
+      }
+    }
+
+    async function eliminarMensajePorRuta(rutaColeccion, msgId) {
+      if (!usuarioActual) return;
+      const confirmar = confirm("¿Borrar este mensaje?");
+      if (!confirmar) return;
+      try {
+        const partes = rutaColeccion.split("/");
+        await deleteDoc(doc(db, ...partes, msgId));
+      } catch (err) {
+        alert(`No se pudo borrar el mensaje: ${err.message}`);
+      }
+    }
+
+    async function renderizarPanelOpciones(com) {
+      if (!panelOpcionesAbierto || !com || !usuarioActual) {
+        panelOpcionesComunidad.classList.add("oculto");
+        panelOpcionesComunidad.innerHTML = "";
+        return;
+      }
+
+      panelOpcionesComunidad.classList.remove("oculto");
+      const esCreador = com.creadorUid === usuarioActual.uid;
+      const puedeGestionar = esCreador || esAdminApp;
+      const miembros = Array.isArray(com.miembros) ? com.miembros : [];
+
+      if (!puedeGestionar) {
+        panelOpcionesComunidad.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Opciones de comunidad</strong>
+            <button type="button" id="btnCerrarPanelCom" class="btn-com-mini" style="background:var(--bg); color:var(--gris);">Cerrar</button>
+          </div>
+          <p style="font-size:12px; color:var(--gris); margin:0 0 10px;">${com.descripcion || "Sin descripción"}</p>
+          <button type="button" id="btnSalirDesdePanel" class="btn-com-mini" style="background:var(--rojo); color:white;">Salir de la comunidad</button>
+        `;
+        document.getElementById("btnCerrarPanelCom")?.addEventListener("click", () => {
+          panelOpcionesAbierto = false;
+          renderizarPanelOpciones(com);
+        });
+        document.getElementById("btnSalirDesdePanel")?.addEventListener("click", () => salirDeComunidad(com.id));
+        return;
+      }
+
+      panelOpcionesComunidad.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="color:var(--azul);">Ajustes de la comunidad ${esAdminApp && !esCreador ? "(Admin)" : "(Creador)"}</strong>
+          <button type="button" id="btnCerrarPanelCom" class="btn-com-mini" style="background:var(--bg); color:var(--gris);">Cerrar</button>
+        </div>
+
+        <label style="display:block; font-size:12px; color:var(--gris); margin-bottom:4px;">Nombre:</label>
+        <input id="editComNombre" type="text" maxlength="40" value="${(com.nombre || "").replace(/"/g, "&quot;")}" />
+
+        <label style="display:block; font-size:12px; color:var(--gris); margin-bottom:4px;">Descripción:</label>
+        <input id="editComDesc" type="text" maxlength="120" value="${(com.descripcion || "").replace(/"/g, "&quot;")}" />
+
+        <label style="display:block; font-size:12px; color:var(--gris); margin-bottom:4px;">Cambiar foto (opcional):</label>
+        <input id="editComFoto" type="file" accept="image/*" />
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" id="btnGuardarAjustesCom" class="btn-com-mini" style="background:#22c55e; color:#052e16;">Guardar cambios</button>
+          <button type="button" id="btnToggleSoloCreador" class="btn-com-mini" style="background:var(--azul); color:#082f49;">
+            ${com.soloCreador ? "Permitir que todos hablen" : "Solo el creador puede hablar"}
+          </button>
+          <button type="button" id="btnLimpiarChatCom" class="btn-com-mini" style="background:#f59e0b; color:#111827;">Limpiar chat comunidad</button>
+          <button type="button" id="btnBorrarComunidad" class="btn-com-mini" style="background:var(--rojo); color:white;">Eliminar comunidad</button>
+        </div>
+
+        <div class="barra-invitar-wa">
+          <div style="font-size:12px; font-weight:800; color:var(--azul);">
+            ➕ Añadir usuario a la comunidad (solicitud tipo WhatsApp)
+          </div>
+          <div class="fila-invitar-wa">
+            <input id="inputApodoInvitarCom" type="text" placeholder="Escribe el apodo del usuario..." />
+            <button type="button" id="btnEnviarInvitacionCom" class="btn-mini-verde">Enviar solicitud</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px; font-weight:800; color:var(--gris); margin-bottom:6px;">Miembros (${miembros.length}):</div>
+        <div id="listaMiembrosCom">Cargando miembros...</div>
+      `;
+
+      document.getElementById("btnCerrarPanelCom")?.addEventListener("click", () => {
+        panelOpcionesAbierto = false;
+        renderizarPanelOpciones(com);
+      });
+
+      document.getElementById("btnToggleSoloCreador")?.addEventListener("click", () => {
+        alternarModoHabla(com.id, !com.soloCreador);
+      });
+
+      document.getElementById("btnLimpiarChatCom")?.addEventListener("click", () => {
+        limpiarChatComunidadCompleta(com.id);
+      });
+
+      document.getElementById("btnBorrarComunidad")?.addEventListener("click", () => {
+        eliminarComunidadCompleta(com.id);
+      });
+
+      document.getElementById("btnEnviarInvitacionCom")?.addEventListener("click", async () => {
+        const apodoInv = document.getElementById("inputApodoInvitarCom")?.value || "";
+        await invitarUsuarioAComunidadWhatsApp(com, apodoInv);
+        const inp = document.getElementById("inputApodoInvitarCom");
+        if (inp) inp.value = "";
+      });
+
+      document.getElementById("btnGuardarAjustesCom")?.addEventListener("click", async () => {
+        const nuevoNombre = document.getElementById("editComNombre").value.trim();
+        const nuevaDesc = document.getElementById("editComDesc").value.trim();
+        const nuevaFotoFile = document.getElementById("editComFoto").files?.[0] || null;
+        if (!nuevoNombre) {
+          alert("El nombre no puede estar vacío.");
+          return;
+        }
+        try {
+          const payload = { nombre: nuevoNombre, descripcion: nuevaDesc };
+          if (nuevaFotoFile) {
+            payload.fotoUrl = await subirArchivoStorage("comunidades_avatares", nuevaFotoFile);
+          }
+          await updateDoc(doc(db, "comunidades", com.id), payload);
+          alert("Ajustes guardados.");
+        } catch (err) {
+          alert(`No se pudieron guardar los cambios: ${err.message}`);
+        }
+      });
+
+      const contenedorMiembros = document.getElementById("listaMiembrosCom");
+      if (contenedorMiembros) {
+        contenedorMiembros.innerHTML = "";
+        for (const uidMiembro of miembros) {
+          let etiqueta = uidMiembro;
+          try {
+            const uSnap = await getDoc(doc(db, "usuarios", uidMiembro));
+            if (uSnap.exists()) {
+              const uData = uSnap.data();
+              etiqueta = `@${uData.apodo || uidMiembro}`;
+            }
+          } catch {}
+
+          const fila = document.createElement("div");
+          fila.className = "lista-miembros-item";
+          const span = document.createElement("span");
+          span.textContent = uidMiembro === com.creadorUid ? `${etiqueta} · Creador` : etiqueta;
+          fila.appendChild(span);
+
+          if (uidMiembro !== com.creadorUid) {
+            const btnExpulsar = document.createElement("button");
+            btnExpulsar.type = "button";
+            btnExpulsar.className = "btn-com-mini";
+            btnExpulsar.style.background = "var(--rojo)";
+            btnExpulsar.style.color = "white";
+            btnExpulsar.textContent = "Expulsar";
+            btnExpulsar.addEventListener("click", () => expulsarMiembro(com.id, uidMiembro));
+            fila.appendChild(btnExpulsar);
+          }
+          contenedorMiembros.appendChild(fila);
+        }
+      }
+    }
+
+    function pintarCabeceraComunidad(com) {
+      panelListaComunidades.classList.add("oculto");
+      cabeceraComunidadActiva.classList.remove("oculto");
+
+      const miembros = Array.isArray(com.miembros) ? com.miembros : [];
+      const esMiembro = usuarioActual && miembros.includes(usuarioActual.uid);
+      const esCreador = usuarioActual && com.creadorUid === usuarioActual.uid;
+      const puedeGestionar = esCreador || esAdminApp;
+
+      if (com.fotoUrl) {
+        comActivaAvatar.src = com.fotoUrl;
+        comActivaAvatar.classList.remove("oculto");
+      } else {
+        comActivaAvatar.classList.add("oculto");
+      }
+
+      comActivaTitulo.innerHTML = `${com.nombre || "Comunidad"}${esComunidadPrivada(com) ? ' <span class="badge-privada-incognito">🕵️‍♂️</span>' : ""}`;
+      const estadoChat = com.soloCreador ? "Solo el creador escribe" : "Todos pueden escribir";
+      comActivaSub.textContent = `${miembros.length} ${miembros.length === 1 ? "miembro" : "miembros"} · ${estadoChat}`;
+
+      comBotonesAccion.innerHTML = "";
+      if (!esCreador && usuarioActual) {
+        const btnAction = document.createElement("button");
+        btnAction.type = "button";
+        btnAction.className = "btn-com-mini";
+        if (esMiembro) {
+          btnAction.style.background = "var(--card)";
+          btnAction.style.color = "#fda4af";
+          btnAction.textContent = "Salir";
+          btnAction.addEventListener("click", () => salirDeComunidad(com.id));
+        } else {
+          btnAction.style.background = "#22c55e";
+          btnAction.style.color = "#052e16";
+          btnAction.textContent = "Unirme";
+          btnAction.addEventListener("click", () => unirseAComunidad(com.id));
+        }
+        comBotonesAccion.appendChild(btnAction);
+      }
+
+      const claveComNotif = `comunidad_${com.id}`;
+      const activaComNotif = lwNotifActiva(claveComNotif);
+      const btnNotifCom = document.createElement("button");
+      btnNotifCom.type = "button";
+      btnNotifCom.className = `btn-notif-toggle ${activaComNotif ? "activa" : ""}`;
+      btnNotifCom.textContent = activaComNotif ? "🔔 Notif: ON" : "🔔 Notif: OFF";
+      btnNotifCom.addEventListener("click", () => lwAlternarNotifCanal(claveComNotif));
+      comBotonesAccion.appendChild(btnNotifCom);
+
+      if (puedeGestionar || esMiembro) {
+        if (!puedeGestionar && !esComunidadPrivada(com)) {
+          const btnAnadirPublica = document.createElement("button");
+          btnAnadirPublica.type = "button";
+          btnAnadirPublica.className = "btn-com-mini";
+          btnAnadirPublica.style.background = "#22c55e";
+          btnAnadirPublica.style.color = "#052e16";
+          btnAnadirPublica.textContent = "+ Añadir usuario";
+          btnAnadirPublica.addEventListener("click", async () => {
+            const apodoInputVal = prompt("Escribe el apodo del usuario a quien enviar solicitud para esta comunidad pública:");
+            if (apodoInputVal) {
+              await invitarUsuarioAComunidadWhatsApp(com, apodoInputVal);
+            }
+          });
+          comBotonesAccion.appendChild(btnAnadirPublica);
+        }
+
+        const btnAjustes = document.createElement("button");
+        btnAjustes.type = "button";
+        btnAjustes.className = "btn-com-mini";
+        btnAjustes.style.background = "var(--card)";
+        btnAjustes.style.color = "white";
+        btnAjustes.textContent = puedeGestionar ? "⚙ Ajustes" : "Opciones";
+        btnAjustes.addEventListener("click", () => {
+          panelOpcionesAbierto = !panelOpcionesAbierto;
+          renderizarPanelOpciones(com);
+        });
+        comBotonesAccion.appendChild(btnAjustes);
+      }
+
+      renderizarPanelOpciones(com);
+      actualizarEstadoControlesEnvio();
+    }
+
+    async function abrirVistaComunidadActiva(comId) {
+      limpiarSuscripcionesActivas();
+      panelOpcionesAbierto = false;
+      panelOpcionesComunidad.classList.add("oculto");
+      panelOpcionesComunidad.innerHTML = "";
+
+      const comDocRef = doc(db, "comunidades", comId);
+      unsubscribeComunidadActiva = onSnapshot(comDocRef, (snap) => {
+        if (!snap.exists()) {
+          mostrarDirectorioComunidades();
+          return;
+        }
+        comunidadActiva = { id: snap.id, ...snap.data() };
+        if (modoActual === "comunidades") {
+          pintarCabeceraComunidad(comunidadActiva);
+        }
+      });
+
+      const msgsQuery = query(
+        collection(db, "comunidades", comId, "mensajes"),
+        orderBy("creadoEn", "asc")
+      );
+      unsubscribeFeed = onSnapshot(msgsQuery, (snapshot) => {
+        procesarNuevosMensajesParaNotif(
+          `com_${comId}`,
+          `comunidad_${comId}`,
+          snapshot.docs,
+          comunidadActiva?.nombre || "Comunidad"
+        );
+        if (modoActual === "comunidades" && comunidadActiva?.id === comId) {
+          renderizarMensajes(snapshot.docs, `comunidades/${comId}/mensajes`, {
+            comunidadId: comId,
+            permitirDenuncia: true,
+            esCreadorComunidad: comunidadActiva?.creadorUid === usuarioActual?.uid
+          });
+        }
+      });
+    }
+
+    btnVolverComunidades.addEventListener("click", () => {
+      limpiarSuscripcionesActivas();
+      mostrarDirectorioComunidades();
+    });
+
+    // ==========================================
+    // BÚSQUEDA POR APODO Y AMISTADES (ESTILO ROBLOX)
+    // ==========================================
+    const LW_STORAGE_KEY = "lifeweb_quick_friends_v1";
+
+    function lwLeerAmigos() {
+      try {
+        return JSON.parse(localStorage.getItem(LW_STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function lwGuardarListaAmigos(lista) {
+      localStorage.setItem(LW_STORAGE_KEY, JSON.stringify(lista));
+  
+    // ==========================================
+    // SISTEMA DE COLOR DE FONDO Y TEMA DE LA WEB
+    // ==========================================
+    const TEMA_STORAGE_KEY = "lifeweb_tema_fondo_v1";
+    const CLASES_TEMAS = [
+      "tema-rosa-suave",
+      "tema-lila-pastel",
+      "tema-menta-claro",
+      "tema-durazno-claro"
+    ];
+
+    function ajustarColorHex(hex, delta) {
+      const limpio = (hex || "#090d16").replace("#", "");
+      if (limpio.length !== 6) return "#111827";
+      const clamp = (n) => Math.max(0, Math.min(255, n));
+      const r = clamp(parseInt(limpio.slice(0, 2), 16) + delta);
+      const g = clamp(parseInt(limpio.slice(2, 4), 16) + delta);
+      const b = clamp(parseInt(limpio.slice(4, 6), 16) + delta);
+      return "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+    }
+
+    function esColorClaroHex(hex) {
+      const limpio = (hex || "#090d16").replace("#", "");
+      if (limpio.length !== 6) return false;
+      const r = parseInt(limpio.slice(0, 2), 16);
+      const g = parseInt(limpio.slice(2, 4), 16);
+      const b = parseInt(limpio.slice(4, 6), 16);
+      const luminancia = 0.299 * r + 0.587 * g + 0.114 * b;
+      return luminancia > 155;
+    }
+
+    function limpiarVariablesPersonalizadas() {
+      const rootStyle = document.documentElement.style;
+      ["--bg", "--panel", "--card", "--borde", "--texto", "--gris"].forEach((prop) => {
+        rootStyle.removeProperty(prop);
+      });
+    }
+
+    function aplicarConfigFondo(cfg) {
+      const estado = cfg || { tipo: "tema", valor: "oscuro" };
+      document.body.classList.remove(...CLASES_TEMAS);
+      limpiarVariablesPersonalizadas();
+
+      if (estado.tipo === "personalizado" && estado.valor) {
+        const claro = esColorClaroHex(estado.valor);
+        const deltaPanel = claro ? -14 : 14;
+        const deltaCard = claro ? -28 : 28;
+        const deltaBorde = claro ? -48 : 44;
+
+        document.documentElement.style.setProperty("--bg", estado.valor);
+        document.documentElement.style.setProperty("--panel", ajustarColorHex(estado.valor, deltaPanel));
+        document.documentElement.style.setProperty("--card", ajustarColorHex(estado.valor, deltaCard));
+        document.documentElement.style.setProperty("--borde", ajustarColorHex(estado.valor, deltaBorde));
+        document.documentElement.style.setProperty("--texto", claro ? "#0f172a" : "#f8fafc");
+        document.documentElement.style.setProperty("--gris", claro ? "#475569" : "#94a3b8");
+
+        const picker = document.getElementById("inputColorFondoPersonalizado");
+        if (picker) picker.value = estado.valor;
+      } else {
+        const tema = estado.valor || "oscuro";
+        if (tema !== "oscuro" && CLASES_TEMAS.includes(`tema-${tema}`)) {
+          document.body.classList.add(`tema-${tema}`);
+        }
+      }
+
+      document.querySelectorAll("[data-tema]").forEach((btn) => {
+        const activa = estado.tipo === "tema" && btn.dataset.tema === (estado.valor || "oscuro");
+        btn.classList.toggle("activo", activa);
+      });
+    }
+
+    function guardarYActivarTema(temaNombre) {
+      const cfg = { tipo: "tema", valor: temaNombre || "oscuro" };
+      localStorage.setItem(TEMA_STORAGE_KEY, JSON.stringify(cfg));
+      aplicarConfigFondo(cfg);
+    }
+
+    function guardarYActivarColorPersonalizado(hexColor) {
+      const cfg = { tipo: "personalizado", valor: hexColor || "#090d16" };
+      localStorage.setItem(TEMA_STORAGE_KEY, JSON.stringify(cfg));
+      aplicarConfigFondo(cfg);
+    }
+
+    document.querySelectorAll("[data-tema]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        guardarYActivarTema(btn.dataset.tema);
+      });
+    });
+
+    document.getElementById("inputColorFondoPersonalizado")?.addEventListener("input", (e) => {
+      guardarYActivarColorPersonalizado(e.target.value);
+    });
+
+    (function inicializarTemaGuardado() {
+      try {
+        const guardado = JSON.parse(localStorage.getItem(TEMA_STORAGE_KEY) || "null");
+        aplicarConfigFondo(guardado || { tipo: "tema", valor: "oscuro" });
+      } catch {
+        aplicarConfigFondo({ tipo: "tema", valor: "oscuro" });
+      }
+    })();
+
+    lwPintarBarraAmigos();
+      if (amigoActivo) {
+        actualizarAvisoContactoWa(amigoActivo);
+      }
+    }
+
+    function suscribirMiPerfilYAmigos() {
+      if (!usuarioActual) return;
+      if (unsubscribeMiPerfil) unsubscribeMiPerfil();
+
+      unsubscribeMiPerfil = onSnapshot(doc(db, "usuarios", usuarioActual.uid), async (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        const listaUids = Array.isArray(data.amigos) ? data.amigos : [];
+        amigosFirestoreUids = new Set(listaUids);
+
+        const actualesLocal = lwLeerAmigos();
+        const sincronizados = [];
+
+        for (const friendUid of listaUids) {
+          const existente = actualesLocal.find((x) => x.uid === friendUid);
+          if (existente) {
+            sincronizados.push(existente);
+          } else {
+            try {
+              const fSnap = await getDoc(doc(db, "usuarios", friendUid));
+              if (fSnap.exists()) {
+                const fData = fSnap.data();
+                sincronizados.push({
+                  uid: friendUid,
+                  apodo: fData.apodo || friendUid.slice(0, 6)
+                });
+              }
+            } catch {}
+          }
+        }
+
+        for (const loc of actualesLocal) {
+          if (!loc.uid || !sincronizados.some((s) => s.uid === loc.uid)) {
+            if (!loc.uid) sincronizados.push(loc);
+          }
+        }
+
+        lwGuardarListaAmigos(sincronizados);
+      });
+    }
+
+    function suscribirSolicitudesAmistad() {
+      if (!usuarioActual) return;
+      if (unsubscribeSolicitudes) unsubscribeSolicitudes();
+
+      const qSol = query(
+        collection(db, "solicitudes_amistad"),
+        where("paraUid", "==", usuarioActual.uid),
+        where("estado", "==", "pendiente")
+      );
+
+      unsubscribeSolicitudes = onSnapshot(qSol, (snap) => {
+        const pendientes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderizarSolicitudesPendientes(pendientes);
+      });
+    }
+
+    function renderizarSolicitudesPendientes(pendientes) {
+      if (!panelSolicitudesAmistad || !listaSolicitudesAmistad) return;
+      if (!pendientes.length) {
+        panelSolicitudesAmistad.classList.add("oculto");
+        listaSolicitudesAmistad.innerHTML = "";
+        return;
+      }
+
+      panelSolicitudesAmistad.classList.remove("oculto");
+      listaSolicitudesAmistad.innerHTML = "";
+
+      pendientes.forEach((sol) => {
+        const fila = document.createElement("div");
+        fila.className = "solicitud-item";
+
+        const span = document.createElement("span");
+        span.innerHTML = `<b>@${sol.deApodo || "usuario"}</b> te envió solicitud de amistad`;
+
+        const boxBtns = document.createElement("div");
+        boxBtns.style.display = "flex";
+        boxBtns.style.gap = "6px";
+
+        const btnAceptar = document.createElement("button");
+        btnAceptar.type = "button";
+        btnAceptar.className = "btn-mini-verde";
+        btnAceptar.textContent = "Aceptar";
+        btnAceptar.addEventListener("click", () => aceptarSolicitudAmistad(sol));
+
+        const btnRechazar = document.createElement("button");
+        btnRechazar.type = "button";
+        btnRechazar.className = "btn-mini-rojo";
+        btnRechazar.textContent = "Rechazar";
+        btnRechazar.addEventListener("click", () => rechazarSolicitudAmistad(sol.id));
+
+        boxBtns.appendChild(btnAceptar);
+        boxBtns.appendChild(btnRechazar);
+        fila.appendChild(span);
+        fila.appendChild(boxBtns);
+        listaSolicitudesAmistad.appendChild(fila);
+      });
+    }
+
+    async function enviarSolicitudAmistad(usuarioDestino) {
+      if (!usuarioActual || !usuarioDestino?.uid || usuarioDestino.uid === usuarioActual.uid) return;
+      if (amigosFirestoreUids.has(usuarioDestino.uid)) {
+        await lwSeleccionarAmigo({ uid: usuarioDestino.uid, apodo: usuarioDestino.apodo });
+        return;
+      }
+
+      try {
+        const docId = `${usuarioActual.uid}_${usuarioDestino.uid}`;
+        await setDoc(doc(db, "solicitudes_amistad", docId), {
+          deUid: usuarioActual.uid,
+          deApodo: usuarioActual.displayName || usuarioActual.email.split("@")[0],
+          paraUid: usuarioDestino.uid,
+          paraApodo: usuarioDestino.apodo || "usuario",
+          estado: "pendiente",
+          creadoEn: serverTimestamp()
+        });
+        alert(`Solicitud de amistad enviada a @${usuarioDestino.apodo}.`);
+      } catch (err) {
+        alert(`No se pudo enviar la solicitud: ${err.message}`);
+      }
+    }
+
+    async function aceptarSolicitudAmistad(sol) {
+      if (!usuarioActual || !sol?.deUid) return;
+      try {
+        const suApodo = sol.deApodo || "usuario";
+
+        await updateDoc(doc(db, "usuarios", usuarioActual.uid), {
+          amigos: arrayUnion(sol.deUid)
+        });
+        await updateDoc(doc(db, "usuarios", sol.deUid), {
+          amigos: arrayUnion(usuarioActual.uid)
+        });
+
+        await updateDoc(doc(db, "solicitudes_amistad", sol.id), {
+          estado: "aceptada",
+          respondidoEn: serverTimestamp()
+        });
+
+        const listaActual = lwLeerAmigos();
+        if (!listaActual.some((x) => x.uid === sol.deUid)) {
+          listaActual.push({ uid: sol.deUid, apodo: suApodo });
+          lwGuardarListaAmigos(listaActual);
+        }
+
+        await lwSeleccionarAmigo({ uid: sol.deUid, apodo: suApodo });
+      } catch (err) {
+        alert(`Error al aceptar solicitud: ${err.message}`);
+      }
+    }
+
+    async function rechazarSolicitudAmistad(solId) {
+      try {
+        await updateDoc(doc(db, "solicitudes_amistad", solId), {
+          estado: "rechazada",
+          respondidoEn: serverTimestamp()
+        });
+      } catch (err) {
+        alert(`No se pudo rechazar: ${err.message}`);
+      }
+    }
+
+    async function buscarUsuariosPorApodoPanel() {
+      if (!usuarioActual) return;
+      const termino = (inputBuscarApodo.value || "").trim().toLowerCase();
+      panelResultadosApodo.innerHTML = "";
+      panelResultadosApodo.classList.remove("oculto");
+
+      try {
+        const snap = await getDocs(collection(db, "usuarios"));
+        const coincidencias = [];
+        snap.forEach((d) => {
+          const u = d.data() || {};
+          if (!u.uid || u.uid === usuarioActual.uid) return;
+          const apodoU = (u.apodo || "").toLowerCase();
+          if (!termino || apodoU.includes(termino)) {
+            coincidencias.push(u);
+          }
+        });
+
+        if (coincidencias.length === 0) {
+          panelResultadosApodo.innerHTML = `<div style="font-size:12px; color:var(--gris); padding:6px;">No se encontraron usuarios con ese apodo.</div>`;
+          return;
+        }
+
+        coincidencias.slice(0, 12).forEach((u) => {
+          const fila = document.createElement("div");
+          fila.className = "item-usuario-apodo";
+
+          const spanApodo = document.createElement("span");
+          spanApodo.innerHTML = `<b>@${u.apodo || "usuario"}</b>`;
+
+          const boxAcc = document.createElement("div");
+          boxAcc.className = "acciones-usuario-apodo";
+
+          const esAmigo = amigosFirestoreUids.has(u.uid);
+          if (esAmigo) {
+            const btnChat = document.createElement("button");
+            btnChat.type = "button";
+            btnChat.className = "btn-mini-azul";
+            btnChat.textContent = "Chatear";
+            btnChat.addEventListener("click", () => {
+              panelResultadosApodo.classList.add("oculto");
+              lwSeleccionarAmigo({ uid: u.uid, apodo: u.apodo });
+            });
+            boxAcc.appendChild(btnChat);
+          } else {
+            const btnSolicitar = document.createElement("button");
+            btnSolicitar.type = "button";
+            btnSolicitar.className = "btn-mini-verde";
+            btnSolicitar.textContent = "+ Solicitar amistad";
+            btnSolicitar.addEventListener("click", () => enviarSolicitudAmistad(u));
+            boxAcc.appendChild(btnSolicitar);
+
+            const btnChatDirecto = document.createElement("button");
+            btnChatDirecto.type = "button";
+            btnChatDirecto.className = "btn-mini-azul";
+            btnChatDirecto.textContent = "Chatear";
+            btnChatDirecto.addEventListener("click", () => {
+              panelResultadosApodo.classList.add("oculto");
+              abrirChatConUsuario({ uid: u.uid, apodo: u.apodo });
+            });
+            boxAcc.appendChild(btnChatDirecto);
+          }
+
+          fila.appendChild(spanApodo);
+          fila.appendChild(boxAcc);
+          panelResultadosApodo.appendChild(fila);
+        });
+      } catch (err) {
+        panelResultadosApodo.innerHTML = `<div style="font-size:12px; color:#fda4af; padding:6px;">Error al buscar: ${err.message}</div>`;
+      }
+    }
+
+    btnBuscarApodo?.addEventListener("click", buscarUsuariosPorApodoPanel);
+    inputBuscarApodo?.addEventListener("focus", buscarUsuariosPorApodoPanel);
+    inputBuscarApodo?.addEventListener("input", buscarUsuariosPorApodoPanel);
+
+    function estaGuardadoEnAmigos(amigo) {
+      if (!amigo) return false;
+      if (amigo.uid && amigosFirestoreUids.has(amigo.uid)) return true;
+      const lista = lwLeerAmigos();
+      return lista.some((item) => amigo.uid && item.uid === amigo.uid);
+    }
+
+    function actualizarAvisoContactoWa(amigo) {
+      if (!amigo || modoActual !== "privado") {
+        avisoAgregarContactoWa.classList.add("oculto");
+        return;
+      }
+      if (estaGuardadoEnAmigos(amigo)) {
+        avisoAgregarContactoWa.classList.add("oculto");
+      } else {
+        textoAgregarContactoWa.textContent = `@${amigo.apodo || "usuario"} aún no es tu amigo en barra rápida.`;
+        avisoAgregarContactoWa.classList.remove("oculto");
+      }
+    }
+
+    btnAgregarContactoWa?.addEventListener("click", async () => {
+      if (!amigoActivo) return;
+      await enviarSolicitudAmistad(amigoActivo);
+    });
+
+    function abrirChatConUsuario(datos) {
+      amigoActivo = datos;
+      bannerChatActivo.classList.remove("oculto");
+      nombreAmigoActivo.textContent = `Chateando con @${datos.apodo || "usuario"}`;
+      lwActualizarBotonesNotif();
+      actualizarAvisoContactoWa(datos);
+      suscribirChatPrivado(datos);
+    }
+
+    function obtenerColeccionActual() {
+      if (modoActual === "publico") {
+        return collection(db, "publicaciones");
+      }
+      if (modoActual === "comunidades" && comunidadActiva) {
+        return collection(db, "comunidades", comunidadActiva.id, "mensajes");
+      }
+      const salaId = obtenerIdSala(usuarioActual.uid, amigoActivo.uid);
+      return collection(db, "chats_privados", salaId, "mensajes");
+    }
+
+    function suscribirFeedPublico() {
+      if (unsubscribeFeed) unsubscribeFeed();
+      feed.innerHTML = "";
+      const q = query(collection(db, "publicaciones"), orderBy("creadoEn", "asc"));
+      unsubscribeFeed = onSnapshot(q, (snapshot) => {
+        procesarNuevosMensajesParaNotif("publico_main", "publico", snapshot.docs, "Muro Público");
+        if (modoActual === "publico") {
+          renderizarMensajes(snapshot.docs, "publicaciones");
+        }
+      });
+    }
+
+    function suscribirChatPrivado(amigo) {
+      if (unsubscribeFeed) unsubscribeFeed();
+      feed.innerHTML = "";
+      const salaId = obtenerIdSala(usuarioActual.uid, amigo.uid);
+      const q = query(
+        collection(db, "chats_privados", salaId, "mensajes"),
+        orderBy("creadoEn", "asc")
+      );
+      unsubscribeFeed = onSnapshot(q, (snapshot) => {
+        procesarNuevosMensajesParaNotif(
+          `priv_${salaId}`,
+          `privado_${amigo.uid}`,
+          snapshot.docs,
+          "Chat Privado"
+        );
+        if (modoActual === "privado" && amigoActivo?.uid === amigo.uid) {
+          const mensajeEntrante = snapshot.docs.find((d) => d.data().autorUid === amigo.uid);
+          if (mensajeEntrante && !estaGuardadoEnAmigos(amigoActivo)) {
+            actualizarAvisoContactoWa(amigoActivo);
+          }
+          renderizarMensajes(snapshot.docs, `chats_privados/${salaId}/mensajes`);
+        }
+      });
+    }
+
+    async function alternarReaccion(rutaColeccion, docId, emoji, reaccionesActuales) {
+      const uid = usuarioActual.uid;
+      const listaActual = Array.isArray(reaccionesActuales?.[emoji])
+        ? [...reaccionesActuales[emoji]]
+        : [];
+      const idx = listaActual.indexOf(uid);
+      if (idx >= 0) {
+        listaActual.splice(idx, 1);
+      } else {
+        listaActual.push(uid);
+      }
+
+      const partes = rutaColeccion.split("/");
+      const docRef = doc(db, ...partes, docId);
+      await updateDoc(docRef, {
+        [`reacciones.${emoji}`]: listaActual
+      });
+    }
+
+    function renderizarMensajes(docs, rutaColeccion, opciones = {}) {
+      feed.innerHTML = "";
+      docs.forEach((docSnap) => {
+        const data = docSnap.data();
+        const esMio = data.autorUid === usuarioActual.uid;
+        const texto = data.texto || "";
+        const mediaUrl = data.mediaUrl || "";
+        const mediaTipo = data.mediaTipo || "";
+
+        const postEl = document.createElement("div");
+        postEl.className = `post ${esMio ? "mio" : ""}`;
+
+        const autorEl = document.createElement("span");
+        autorEl.className = "post-autor";
+        autorEl.textContent = `@${data.autorApodo || "usuario"}`;
+        postEl.appendChild(autorEl);
+
+        if (!mediaUrl && esSoloSticker(texto)) {
+          const stickerEl = document.createElement("div");
+          stickerEl.className = "sticker-grande";
+          stickerEl.textContent = texto.trim();
+          postEl.appendChild(stickerEl);
+        } else {
+          if (texto) {
+            const pTexto = document.createElement("div");
+            pTexto.textContent = texto;
+            postEl.appendChild(pTexto);
+          }
+
+          if (mediaUrl) {
+            if (mediaTipo.startsWith("video/")) {
+              const video = document.createElement("video");
+              video.src = mediaUrl;
+              video.controls = true;
+              video.playsInline = true;
+              video.preload = "metadata";
+              postEl.appendChild(video);
+            } else {
+              const img = document.createElement("img");
+              img.src = mediaUrl;
+              img.alt = data.esGif || mediaTipo === "image/gif" ? "GIF" : "Adjunto";
+              img.className = (data.esGif || mediaTipo === "image/gif") ? "img-gif-sticker" : "media-post";
+              postEl.appendChild(img);
+            }
+          } else {
+            const ytId = extraerYouTubeId(texto);
+            const mp4Url = extraerUrlMp4(texto);
+
+            if (ytId) {
+              const iframe = document.createElement("iframe");
+              iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}`;
+              iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+              iframe.allowFullscreen = true;
+              postEl.appendChild(iframe);
+            } else if (mp4Url) {
+              const video = document.createElement("video");
+              video.src = mp4Url;
+              video.controls = true;
+              video.playsInline = true;
+              video.preload = "metadata";
+              postEl.appendChild(video);
+            }
+          }
+        }
+
+        const reacBox = document.createElement("div");
+        reacBox.className = "reacciones";
+        const reacciones = data.reacciones || {};
+
+        EMOJIS_REACCION.forEach((emoji) => {
+          const usuariosReac = Array.isArray(reacciones[emoji]) ? reacciones[emoji] : [];
+          const yoReaccione = usuariosReac.includes(usuarioActual.uid);
+
+          const btnReac = document.createElement("button");
+          btnReac.type = "button";
+          btnReac.className = `btn-reac ${yoReaccione ? "mia" : ""}`;
+          btnReac.textContent = usuariosReac.length > 0 ? `${emoji} ${usuariosReac.length}` : emoji;
+          btnReac.addEventListener("click", () => {
+            alternarReaccion(rutaColeccion, docSnap.id, emoji, reacciones);
+          });
+          reacBox.appendChild(btnReac);
+        });
+
+        if (opciones.permitirDenuncia && opciones.comunidadId && !esMio) {
+          const denuncias = Array.isArray(data.denuncias) ? data.denuncias : [];
+          const btnDenunciar = document.createElement("button");
+          btnDenunciar.type = "button";
+          btnDenunciar.className = "btn-reac";
+          btnDenunciar.textContent = denuncias.length > 0 ? `🚩 ${denuncias.length}` : "🚩";
+          btnDenunciar.title = "Denunciar mensaje";
+          btnDenunciar.addEventListener("click", () => {
+            denunciarMensajeComunidad(opciones.comunidadId, docSnap.id);
+          });
+          reacBox.appendChild(btnDenunciar);
+        }
+
+        const puedeBorrarMensaje =
+          esMio ||
+          esAdminApp ||
+          (opciones.comunidadId && opciones.esCreadorComunidad);
+
+        if (puedeBorrarMensaje) {
+          const btnBorrar = document.createElement("button");
+          btnBorrar.type = "button";
+          btnBorrar.className = "btn-borrar-msg";
+          btnBorrar.textContent = "🗑 Borrar";
+          btnBorrar.title = "Borrar mensaje";
+          btnBorrar.addEventListener("click", () => {
+            eliminarMensajePorRuta(rutaColeccion, docSnap.id);
+          });
+          reacBox.appendChild(btnBorrar);
+        }
+
+        postEl.appendChild(reacBox);
+        feed.appendChild(postEl);
+      });
+
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function enviarContenido(contenido, archivoMedia = null) {
+      const limpio = (contenido || "").trim();
+      if ((!limpio && !archivoMedia) || !usuarioActual) return;
+
+      // Mini IA anti-lenguaje soez antes de enviar
+      if (limpio) {
+        const revisionIA = analizarTextoConMiniIA(limpio);
+        if (revisionIA.bloqueado) {
+          mostrarAlertaIA(revisionIA.motivo);
+          return;
+        }
+      }
+      ocultarAlertaIA();
+
+      if (modoActual === "privado" && !amigoActivo) {
+        alert("Primero busca y selecciona un amigo para chatear en privado.");
+        return;
+      }
+
+      if (modoActual === "comunidades") {
+        if (!comunidadActiva) {
+          alert("Selecciona primero una comunidad.");
+          return;
+        }
+        const miembros = Array.isArray(comunidadActiva.miembros) ? comunidadActiva.miembros : [];
+        const esMiembro = miembros.includes(usuarioActual.uid);
+        const esCreador = comunidadActiva.creadorUid === usuarioActual.uid;
+        if (!esMiembro && !esAdminApp) {
+          alert("Debes unirte a la comunidad para enviar mensajes.");
+          return;
+        }
+        if (comunidadActiva.soloCreador && !esCreador && !esAdminApp) {
+          alert("Solo el creador puede enviar mensajes en este momento.");
+          return;
+        }
+      }
+
+      btnEnviarMsg.disabled = true;
+      try {
+        let mediaUrl = "";
+        let mediaTipo = "";
+
+        if (archivoMedia) {
+          if (archivoMedia.type?.startsWith("video/")) {
+            const duracion = await obtenerDuracionVideoSegundos(archivoMedia);
+            if (duracion > MAX_VIDEO_SEGUNDOS) {
+              throw new Error("El video supera la duración máxima permitida de 1 hora (60 min).");
+            }
+          }
+
+          mostrarEstadoApp("Subiendo archivo...");
+          const carpeta = modoActual === "comunidades"
+            ? `comunidades_media/${comunidadActiva.id}`
+            : modoActual === "privado"
+              ? `privados_media/${obtenerIdSala(usuarioActual.uid, amigoActivo.uid)}`
+              : "publico_media";
+
+          try {
+            mediaUrl = await subirArchivoStorage(carpeta, archivoMedia);
+            mediaTipo = archivoMedia.type || "image/jpeg";
+          } catch (errSubida) {
+            if (archivoMedia.type?.startsWith("image/")) {
+              const imgComprimida = await comprimirImagenSiHaceFalta(archivoMedia, 720, 0.65);
+              if (imgComprimida && imgComprimida.length < 650000) {
+                mediaUrl = imgComprimida;
+                mediaTipo = "image/jpeg";
+              } else {
+                throw new Error("La imagen es muy pesada y Storage no respondió a tiempo.");
+              }
+            } else {
+              throw errSubida;
+            }
+          }
+          mostrarEstadoApp("");
+        }
+
+        const colRef = obtenerColeccionActual();
+        await addDoc(colRef, {
+          texto: limpio,
+          mediaUrl,
+          mediaTipo,
+          autorUid: usuarioActual.uid,
+          autorEmail: usuarioActual.email,
+          autorApodo: usuarioActual.displayName || usuarioActual.email.split("@")[0],
+          reacciones: {},
+          creadoEn: serverTimestamp()
+        });
+      } catch (err) {
+        mostrarEstadoApp("", false);
+        alert(`Error al enviar: ${err.message}`);
+      } finally {
+        btnEnviarMsg.disabled = false;
+      }
+    }
+
+    formMsg.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const valor = txtMsg.value;
+      const archivoAEnviar = archivoAdjuntoPendiente;
+
+      if (valor.trim()) {
+        const check = analizarTextoConMiniIA(valor);
+        if (check.bloqueado) {
+          mostrarAlertaIA(check.motivo);
+          return;
+        }
+      }
+
+      txtMsg.value = "";
+      panelStickers.classList.add("oculto");
+      limpiarAdjuntoPendiente();
+      await enviarContenido(valor, archivoAEnviar);
+    });
+
+    btnAdjuntarMedia.addEventListener("click", () => {
+      inputMediaGaleria.click();
+    });
+
+    function limpiarAdjuntoPendiente() {
+      archivoAdjuntoPendiente = null;
+      inputMediaGaleria.value = "";
+      contenidoPreviewAdjunto.innerHTML = "";
+      boxPreviewAdjunto.classList.add("oculto");
+    }
+
+    btnQuitarAdjunto?.addEventListener("click", limpiarAdjuntoPendiente);
+
+    inputMediaGaleria.addEventListener("change", async () => {
+      const archivo = inputMediaGaleria.files?.[0];
+      inputMediaGaleria.value = "";
+      if (!archivo) return;
+
+      if (archivo.type?.startsWith("video/")) {
+        try {
+          const durSeg = await obtenerDuracionVideoSegundos(archivo);
+          if (durSeg > MAX_VIDEO_SEGUNDOS) {
+            alert("El video dura más de 1 hora (máximo 3600 segundos). Elige un video más corto.");
+            return;
+          }
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      archivoAdjuntoPendiente = archivo;
+      contenidoPreviewAdjunto.innerHTML = "";
+      const urlTemporal = URL.createObjectURL(archivo);
+
+      if (archivo.type.startsWith("video/")) {
+        const vid = document.createElement("video");
+        vid.src = urlTemporal;
+        vid.muted = true;
+        vid.playsInline = true;
+        contenidoPreviewAdjunto.appendChild(vid);
+      } else {
+        const img = document.createElement("img");
+        img.src = urlTemporal;
+        img.alt = "Vista previa";
+        contenidoPreviewAdjunto.appendChild(img);
+      }
+
+      const spanNombre = document.createElement("span");
+      spanNombre.className = "nombre-adj-barra";
+      spanNombre.textContent = archivo.name || "Foto/Video";
+      spanNombre.title = archivo.name || "Archivo listo para enviar";
+      contenidoPreviewAdjunto.appendChild(spanNombre);
+      boxPreviewAdjunto.classList.remove("oculto");
+      txtMsg.focus();
+    });
+
+    btnToggleStickers.addEventListener("click", () => {
+      panelStickers.classList.toggle("oculto");
+    });
+
+    document.querySelectorAll(".sticker-opt").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const sticker = btn.dataset.sticker;
+        panelStickers.classList.add("oculto");
+        await enviarContenido(sticker, null);
+      });
+    });
+
+
+    // ==========================================
+    // COMUNIDADES PRIVADAS (INVITACIONES ESTILO WHATSAPP + INCÓGNITO) Y GIFS
+    // ==========================================
+    const comEsPrivadaInput = document.getElementById("comEsPrivada");
+    const panelInvitacionesComunidades = document.getElementById("panelInvitacionesComunidades");
+    const listaInvitacionesComunidades = document.getElementById("listaInvitacionesComunidades");
+    const btnSubirGifArchivo = document.getElementById("btnSubirGifArchivo");
+    const inputGifArchivo = document.getElementById("inputGifArchivo");
+
+    let unsubscribeInvitacionesCom = null;
+    let invitacionesComPendientes = [];
+
+    const GIF_PRESETS_SVG = {
+      party: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="20" fill="#1e1b4b"/><circle cx="90" cy="92" r="46" fill="#facc15"><animateTransform attributeName="transform" type="rotate" values="-8 90 92;8 90 92;-8 90 92" dur="0.7s" repeatCount="indefinite"/></circle><text x="90" y="108" font-size="44" text-anchor="middle">🎉</text><text x="90" y="162" font-size="14" font-weight="bold" fill="#c7d2fe" text-anchor="middle" font-family="sans-serif">FIESTA GIF</text></svg>'),
+      clap: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="20" fill="#082f49"/><circle cx="90" cy="92" r="46" fill="#38bdf8" opacity="0.25"><animate attributeName="r" values="42;52;42" dur="0.6s" repeatCount="indefinite"/></circle><text x="90" y="108" font-size="44" text-anchor="middle">👏</text><text x="90" y="162" font-size="14" font-weight="bold" fill="#bae6fd" text-anchor="middle" font-family="sans-serif">BRAVO GIF</text></svg>'),
+      shock: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="20" fill="#450a0a"/><text x="90" y="108" font-size="48" text-anchor="middle"><animate attributeName="font-size" values="44;54;44" dur="0.5s" repeatCount="indefinite"/>😱</text><text x="90" y="162" font-size="14" font-weight="bold" fill="#fecaca" text-anchor="middle" font-family="sans-serif">IMPACTADO GIF</text></svg>'),
+      gg: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="20" fill="#052e16"/><text x="90" y="108" font-size="48" text-anchor="middle">🏆</text><text x="90" y="162" font-size="15" font-weight="900" fill="#86efac" text-anchor="middle" font-family="sans-serif">GG GIF</text></svg>')
+    };
+
+    function esComunidadPrivada(com) {
+      return Boolean(com?.esPrivada);
+    }
+
+    function puedeVerComunidad(com) {
+      if (!com) return false;
+      if (esAdminApp) return true;
+      if (!esComunidadPrivada(com)) return true;
+      const uid = usuarioActual?.uid;
+      if (!uid) return false;
+      if (com.creadorUid === uid) return true;
+      const invitados = Array.isArray(com.invitados) ? com.invitados : [];
+      const miembros = Array.isArray(com.miembros) ? com.miembros : [];
+      return invitados.includes(uid) || miembros.includes(uid);
+    }
+
+    function suscribirInvitacionesComunidades() {
+      if (!usuarioActual) return;
+      if (unsubscribeInvitacionesCom) unsubscribeInvitacionesCom();
+
+      const qInv = query(
+        collection(db, "invitaciones_comunidad"),
+        where("paraUid", "==", usuarioActual.uid),
+        where("estado", "==", "pendiente")
+      );
+
+      unsubscribeInvitacionesCom = onSnapshot(qInv, (snap) => {
+        invitacionesComPendientes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderizarBarraInvitacionesComunidades();
+      });
+    }
+
+    function renderizarBarraInvitacionesComunidades() {
+      if (!panelInvitacionesComunidades || !listaInvitacionesComunidades) return;
+      if (!invitacionesComPendientes.length) {
+        panelInvitacionesComunidades.classList.add("oculto");
+        listaInvitacionesComunidades.innerHTML = "";
+        return;
+      }
+
+      panelInvitacionesComunidades.classList.remove("oculto");
+      listaInvitacionesComunidades.innerHTML = "";
+
+      invitacionesComPendientes.forEach((inv) => {
+        const fila = document.createElement("div");
+        fila.className = "invitacion-com-item";
+
+        const esPrivInv = Boolean(inv.esPrivada);
+        const info = document.createElement("div");
+        info.innerHTML = esPrivInv
+          ? `<b>@${inv.deApodo || "creador"}</b> te invitó a la comunidad privada <b>${inv.comunidadNombre || "Comunidad"}</b> 🕵️‍♂️`
+          : `<b>@${inv.deApodo || "creador"}</b> te invitó a añadirte a la comunidad <b>${inv.comunidadNombre || "Comunidad"}</b>`;
+
+        const boxBtns = document.createElement("div");
+        boxBtns.style.display = "flex";
+        boxBtns.style.gap = "6px";
+
+        const btnUnirse = document.createElement("button");
+        btnUnirse.type = "button";
+        btnUnirse.className = "btn-mini-verde";
+        btnUnirse.textContent = "unirse a las comunidad";
+        btnUnirse.addEventListener("click", () => aceptarInvitacionComunidad(inv));
+
+        const btnRechazar = document.createElement("button");
+        btnRechazar.type = "button";
+        btnRechazar.className = "btn-mini-rojo";
+        btnRechazar.textContent = "rechazar";
+        btnRechazar.addEventListener("click", () => rechazarInvitacionComunidad(inv.id));
+
+        boxBtns.appendChild(btnUnirse);
+        boxBtns.appendChild(btnRechazar);
+        fila.appendChild(info);
+        fila.appendChild(boxBtns);
+        listaInvitacionesComunidades.appendChild(fila);
+      });
+    }
+
+    async function aceptarInvitacionComunidad(inv) {
+      if (!usuarioActual || !inv?.comunidadId) return;
+      try {
+        await updateDoc(doc(db, "comunidades", inv.comunidadId), {
+          miembros: arrayUnion(usuarioActual.uid),
+          invitados: arrayUnion(usuarioActual.uid)
+        });
+        await updateDoc(doc(db, "invitaciones_comunidad", inv.id), {
+          estado: "aceptada",
+          respondidoEn: serverTimestamp()
+        });
+        abrirVistaComunidadActiva(inv.comunidadId);
+      } catch (err) {
+        alert(`No se pudo unir a la comunidad: ${err.message}`);
+      }
+    }
+
+    async function rechazarInvitacionComunidad(invId) {
+      try {
+        await updateDoc(doc(db, "invitaciones_comunidad", invId), {
+          estado: "rechazada",
+          respondidoEn: serverTimestamp()
+        });
+      } catch (err) {
+        alert(`No se pudo rechazar la invitación: ${err.message}`);
+      }
+    }
+
+    async function invitarUsuarioAComunidadWhatsApp(com, apodoRaw) {
+      if (!usuarioActual || !com?.id) return;
+      const apodoBuscado = (apodoRaw || "").trim().replace(/^@/, "").toLowerCase();
+      if (!apodoBuscado) {
+        alert("Escribe el apodo del usuario que quieres añadir a la comunidad.");
+        return;
+      }
+
+      try {
+        const snap = await getDocs(collection(db, "usuarios"));
+        let usuarioEncontrado = null;
+        snap.forEach((d) => {
+          const u = d.data() || {};
+          if ((u.apodo || "").trim().toLowerCase() === apodoBuscado) {
+            usuarioEncontrado = u;
+          }
+        });
+
+        if (!usuarioEncontrado || !usuarioEncontrado.uid) {
+          alert(`No se encontró ningún usuario con el apodo "@${apodoBuscado}".`);
+          return;
+        }
+        if (usuarioEncontrado.uid === usuarioActual.uid) {
+          alert("Ya eres el creador de esta comunidad.");
+          return;
+        }
+
+        await updateDoc(doc(db, "comunidades", com.id), {
+          invitados: arrayUnion(usuarioEncontrado.uid)
+        });
+
+        const solId = `${com.id}_${usuarioEncontrado.uid}`;
+        await setDoc(doc(db, "invitaciones_comunidad", solId), {
+          comunidadId: com.id,
+          comunidadNombre: com.nombre || "Comunidad",
+          esPrivada: Boolean(com.esPrivada),
+          deUid: usuarioActual.uid,
+          deApodo: usuarioActual.displayName || usuarioActual.email.split("@")[0],
+          paraUid: usuarioEncontrado.uid,
+          paraApodo: usuarioEncontrado.apodo || apodoBuscado,
+          estado: "pendiente",
+          creadoEn: serverTimestamp()
+        });
+
+        alert(`Solicitud enviada a @${usuarioEncontrado.apodo} para añadirse a "${com.nombre}".`);
+      } catch (err) {
+        alert(`No se pudo enviar la invitación: ${err.message}`);
+      }
+    }
+
+    // Enviar GIFs predefinidos o archivo .GIF
+    document.querySelectorAll("[data-gif-preset]").forEach((btnGif) => {
+      btnGif.addEventListener("click", async () => {
+        const clave = btnGif.dataset.gifPreset;
+        const gifDataUrl = GIF_PRESETS_SVG[clave];
+        if (!gifDataUrl || !usuarioActual) return;
+        panelStickers.classList.add("oculto");
+        try {
+          const colRef = obtenerColeccionActual();
+          await addDoc(colRef, {
+            texto: "",
+            mediaUrl: gifDataUrl,
+            mediaTipo: "image/gif",
+            esGif: true,
+            autorUid: usuarioActual.uid,
+            autorEmail: usuarioActual.email,
+            autorApodo: usuarioActual.displayName || usuarioActual.email.split("@")[0],
+            reacciones: {},
+            creadoEn: serverTimestamp()
+          });
+        } catch (err) {
+          alert(`No se pudo enviar el GIF: ${err.message}`);
+        }
+      });
+    });
+
+    btnSubirGifArchivo?.addEventListener("click", () => {
+      inputGifArchivo?.click();
+    });
+
+    inputGifArchivo?.addEventListener("change", async () => {
+      const archivoGif = inputGifArchivo.files?.[0];
+      inputGifArchivo.value = "";
+      if (!archivoGif || !usuarioActual) return;
+      panelStickers.classList.add("oculto");
+      try {
+        mostrarEstadoApp("Subiendo .GIF...");
+        const carpeta = modoActual === "comunidades" && comunidadActiva
+          ? `comunidades_media/${comunidadActiva.id}`
+          : modoActual === "privado" && amigoActivo
+            ? `privados_media/${obtenerIdSala(usuarioActual.uid, amigoActivo.uid)}`
+            : "publico_media";
+        let gifUrl = "";
+        try {
+          gifUrl = await subirArchivoStorage(carpeta, archivoGif);
+        } catch {
+          gifUrl = await leerArchivoComoDataUrl(archivoGif);
+        }
+        mostrarEstadoApp("");
+        const colRef = obtenerColeccionActual();
+        await addDoc(colRef, {
+          texto: "",
+          mediaUrl: gifUrl,
+          mediaTipo: "image/gif",
+          esGif: true,
+          autorUid: usuarioActual.uid,
+          autorEmail: usuarioActual.email,
+          autorApodo: usuarioActual.displayName || usuarioActual.email.split("@")[0],
+          reacciones: {},
+          creadoEn: serverTimestamp()
+        });
+      } catch (err) {
+        mostrarEstadoApp("");
+        alert(`Error al subir .GIF: ${err.message}`);
+      }
+    });
+
+    // ==========================================
+    // BARRA DE ACCESO RÁPIDO DE AMIGOS Y BORRADO DE CHAT
+    // ==========================================
+    async function lwGuardarAmigoActual() {
+      if (amigoActivo?.uid) {
+        await enviarSolicitudAmistad(amigoActivo);
+        return;
+      }
+      const apodoBuscado = (inputBuscarApodo.value || "").trim().toLowerCase();
+      if (!apodoBuscado) {
+        alert("Busca primero un usuario por su apodo.");
+        return;
+      }
+      try {
+        const snap = await getDocs(collection(db, "usuarios"));
+        let encontrado = null;
+        snap.forEach((d) => {
+          const u = d.data() || {};
+          if (u.uid !== usuarioActual?.uid && (u.apodo || "").toLowerCase() === apodoBuscado) {
+            encontrado = u;
+          }
+        });
+        if (!encontrado) {
+          alert("No se encontró ese apodo.");
+          return;
+        }
+        await enviarSolicitudAmistad(encontrado);
+      } catch (e) {
+        alert(`Error: ${e.message}`);
+      }
+    }
+
+    async function lwSeleccionarAmigo(amigo) {
+      let datosAmigo = { ...amigo };
+
+      if (!datosAmigo.uid && datosAmigo.apodo) {
+        try {
+          const snap = await getDocs(collection(db, "usuarios"));
+          snap.forEach((d) => {
+            const u = d.data() || {};
+            if ((u.apodo || "").toLowerCase() === datosAmigo.apodo.toLowerCase()) {
+              datosAmigo = { ...datosAmigo, ...u };
+            }
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      if (!datosAmigo.uid) {
+        alert("No se encontró ese usuario en Firestore.");
+        return;
+      }
+
+      amigoActivo = datosAmigo;
+      bannerChatActivo.classList.remove("oculto");
+      nombreAmigoActivo.textContent = `Chateando con @${datosAmigo.apodo}`;
+      actualizarAvisoContactoWa(datosAmigo);
+
+      const boxAcciones = document.getElementById("lw-chat-actions");
+      const lblActivo = document.getElementById("lw-active-friend-label");
+      if (boxAcciones) boxAcciones.style.display = "flex";
+      if (lblActivo) lblActivo.textContent = `@${datosAmigo.apodo}`;
+
+      lwPintarBarraAmigos();
+      if (modoActual === "privado") {
+        suscribirChatPrivado(datosAmigo);
+      }
+    }
+
+    async function lwQuitarAmigoDeBarra() {
+      if (!amigoActivo) return;
+      const nuevaLista = lwLeerAmigos().filter((item) => item.uid !== amigoActivo.uid);
+      if (amigoActivo.uid && usuarioActual) {
+        try {
+          await updateDoc(doc(db, "usuarios", usuarioActual.uid), {
+            amigos: arrayRemove(amigoActivo.uid)
+          });
+        } catch {}
+      }
+      const boxAcciones = document.getElementById("lw-chat-actions");
+      if (boxAcciones) boxAcciones.style.display = "none";
+      lwGuardarListaAmigos(nuevaLista);
+    }
+
+    async function lwBorrarChatActual() {
+      if (!usuarioActual || !amigoActivo?.uid) {
+        alert("Selecciona primero un chat privado activo.");
+        return;
+      }
+
+      const confirmar = confirm(`¿Borrar todos los mensajes del chat con @${amigoActivo.apodo}?`);
+      if (!confirmar) return;
+
+      try {
+        const salaId = obtenerIdSala(usuarioActual.uid, amigoActivo.uid);
+        const mensajesRef = collection(db, "chats_privados", salaId, "mensajes");
+        const snap = await getDocs(mensajesRef);
+
+        const batch = writeBatch(db);
+        snap.forEach((docSnap) => batch.delete(docSnap.ref));
+        await batch.commit();
+      } catch (err) {
+        alert(`No se pudo borrar el chat: ${err.message}`);
+      }
+    }
+
+    function lwPintarBarraAmigos() {
+      const barra = document.getElementById("lw-quick-friends-bar");
+      if (!barra) return;
+      const amigos = lwLeerAmigos();
+      barra.innerHTML = "";
+
+      if (amigos.length === 0) {
+        barra.innerHTML = `<span style="font-size:12px; color:var(--gris);">Sin amigos en barra rápida aún.</span>`;
+        return;
+      }
+
+      amigos.forEach((amigo) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lw-friend-chip" + (amigoActivo?.uid === amigo.uid ? " activa" : "");
+        btn.textContent = `@${amigo.apodo}`;
+        btn.addEventListener("click", () => lwSeleccionarAmigo(amigo));
+        barra.appendChild(btn);
+      });
+    }
+
+    document.getElementById("lw-save-friend-btn")?.addEventListener("click", lwGuardarAmigoActual);
+    document.getElementById("lw-clear-chat-btn")?.addEventListener("click", lwBorrarChatActual);
+    document.getElementById("lw-remove-friend-btn")?.addEventListener("click", lwQuitarAmigoDeBarra);
+    lwPintarBarraAmigos();
+  </script>
+</body>
+</html>
